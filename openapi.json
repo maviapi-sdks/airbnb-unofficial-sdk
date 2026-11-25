@@ -1,0 +1,1338 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Airbnb API",
+    "version": "2026-11-24",
+    "description": "Search Airbnb short-term rental listings by location and dates, and fetch listing details — clean JSON from Airbnb's server-rendered search and listing pages.\n\nEvery request needs an API key in the `Authorization: Bearer <key>` header. Create one at https://maviapi.com/dashboard/keys. A successful request uses one credit, unless its operation says more (`x-credits`). That price covers 200 rows (or the operation's `x-credits-rows`); a request that returns more pays it again for each further page of that many rows. The `x-maviapi-credits` response header says what a request cost.\n\nEndpoint reference with live examples: https://maviapi.com/apis/airbnb",
+    "termsOfService": "https://maviapi.com/terms"
+  },
+  "externalDocs": {
+    "description": "API page",
+    "url": "https://maviapi.com/apis/airbnb"
+  },
+  "servers": [
+    {
+      "url": "https://api.maviapi.com/v1/sites/airbnb"
+    }
+  ],
+  "security": [
+    {
+      "maviapiKey": []
+    }
+  ],
+  "paths": {
+    "/explore": {
+      "get": {
+        "operationId": "explore",
+        "summary": "Explore (combo)",
+        "description": "One-call stay discovery: search a location and optionally enrich the top results with full listing details. Chains search -> listing server-side.",
+        "x-credits": 1,
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "required": true,
+            "description": "Destination to search (city, neighborhood, address). Alias: q.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Rome"
+          },
+          {
+            "name": "checkin",
+            "in": "query",
+            "required": false,
+            "description": "Check-in date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-25"
+          },
+          {
+            "name": "checkout",
+            "in": "query",
+            "required": false,
+            "description": "Check-out date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-29"
+          },
+          {
+            "name": "adults",
+            "in": "query",
+            "required": false,
+            "description": "Number of adults",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 2
+          },
+          {
+            "name": "price_min",
+            "in": "query",
+            "required": false,
+            "description": "Minimum nightly price filter",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 50
+          },
+          {
+            "name": "price_max",
+            "in": "query",
+            "required": false,
+            "description": "Maximum nightly price filter",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 300
+          },
+          {
+            "name": "room_type",
+            "in": "query",
+            "required": false,
+            "description": "Room type filter",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "entire_home",
+                "private_room",
+                "shared_room",
+                "hotel_room"
+              ]
+            },
+            "example": "entire_home"
+          },
+          {
+            "name": "details",
+            "in": "query",
+            "required": false,
+            "description": "Enrich the top results with full listing details (description, images, occupancy)",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "example": true
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "required": false,
+            "description": "How many top results to enrich when details=true",
+            "schema": {
+              "type": "integer",
+              "default": 3,
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            "example": 3
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Source result page (18 per page)",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Max listings returned from the fetched page",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            },
+            "example": 50
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Offset within the fetched page",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "example": 0
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "description": "Bypass and repopulate the cache",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "example": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data, as JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "location": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "Rome"
+                        },
+                        "page": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 1
+                        },
+                        "page_count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 15
+                        },
+                        "has_more": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ],
+                          "example": true
+                        },
+                        "listings": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "1703490465372485847"
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "uri",
+                                "example": "https://www.airbnb.com/rooms/1703490465372485847"
+                              },
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "Beautiful 4-person apartment - 6th arrondissement/Jardin du Luxembourg"
+                              },
+                              "title": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "Apartment in 6th Arrondissement"
+                              },
+                              "subtitle": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "Architect-renovated with two balconies"
+                              },
+                              "rating": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "value": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 4.88
+                                  },
+                                  "count": {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ],
+                                    "example": 8
+                                  }
+                                }
+                              },
+                              "price": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "amount": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 1601
+                                  },
+                                  "currency": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "$"
+                                  },
+                                  "display": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "$1,601"
+                                  },
+                                  "original": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "$1,780"
+                                  },
+                                  "qualifier": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "for 4 nights"
+                                  },
+                                  "label": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "$1,601 for 4 nights"
+                                  },
+                                  "secondary": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": null
+                                  }
+                                }
+                              },
+                              "room_info": {
+                                "type": [
+                                  "array",
+                                  "null"
+                                ],
+                                "items": {
+                                  "type": "string"
+                                },
+                                "example": [
+                                  "1 bedroom",
+                                  "2 beds",
+                                  "1 bath"
+                                ]
+                              },
+                              "coordinate": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "latitude": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 48.8421
+                                  },
+                                  "longitude": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 2.3353
+                                  }
+                                }
+                              },
+                              "images": {
+                                "type": [
+                                  "array",
+                                  "null"
+                                ],
+                                "items": {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                "example": [
+                                  "https://a0.muscache.com/im/pictures/hosting/Hosting-1703490465372485847/original/8fa652c0.jpeg"
+                                ]
+                              },
+                              "details": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "description": "Present on the top results when details=true",
+                                "properties": {
+                                  "description": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "Experience ancient Rome from an unbeatable location."
+                                  },
+                                  "images": {
+                                    "type": [
+                                      "array",
+                                      "null"
+                                    ],
+                                    "items": {
+                                      "type": "string",
+                                      "format": "uri"
+                                    }
+                                  },
+                                  "occupancy": {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ],
+                                    "example": 2
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "cached": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ],
+                      "example": false
+                    },
+                    "source": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "airbnb:combo"
+                    },
+                    "pagination": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "total": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 18
+                        },
+                        "limit": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 50
+                        },
+                        "offset": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 0
+                        },
+                        "count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 18
+                        },
+                        "has_more": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ],
+                          "example": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CreditLimitReached"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccountSuspended"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamFailed"
+          }
+        }
+      }
+    },
+    "/listing/{id}": {
+      "get": {
+        "operationId": "listingId",
+        "summary": "Listing detail",
+        "description": "Fetch a single Airbnb listing by id: name, description, images, coordinates, address, rating and occupancy.\n\nEach successful request uses 10 credits.",
+        "x-credits": 10,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Airbnb listing (room) id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "36874457"
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "description": "Bypass and repopulate the cache",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "example": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data, as JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "1703490465372485847"
+                        },
+                        "url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "uri",
+                          "example": "https://www.airbnb.com/rooms/1703490465372485847"
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "Beautiful 4-person apartment - 6th arrondissement"
+                        },
+                        "description": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "Welcome to this superb 45 m2 2-room apartment refurbished by an architect."
+                        },
+                        "images": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          "example": [
+                            "https://a0.muscache.com/im/pictures/hosting/Hosting-1703490465372485847/original/8fa652c0.jpeg"
+                          ]
+                        },
+                        "coordinate": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "latitude": {
+                              "type": [
+                                "number",
+                                "null"
+                              ],
+                              "example": 48.8421
+                            },
+                            "longitude": {
+                              "type": [
+                                "number",
+                                "null"
+                              ],
+                              "example": 2.3353
+                            }
+                          }
+                        },
+                        "address": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "locality": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "example": "Paris"
+                            },
+                            "region": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "example": null
+                            },
+                            "country": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "example": null
+                            }
+                          }
+                        },
+                        "rating": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "value": {
+                              "type": [
+                                "number",
+                                "null"
+                              ],
+                              "example": 4.88
+                            },
+                            "count": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "example": 8
+                            }
+                          }
+                        },
+                        "occupancy": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 2
+                        }
+                      }
+                    },
+                    "cached": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ],
+                      "example": false
+                    },
+                    "source": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uri",
+                      "example": "https://www.airbnb.com/rooms/1703490465372485847"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CreditLimitReached"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccountSuspended"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamFailed"
+          }
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "operationId": "search",
+        "summary": "Search stays",
+        "description": "Search Airbnb stays by location and dates; returns listings with name, price, rating, room facts, coordinates and images. Paginated (?page, ?limit/?offset).\n\nEach successful request uses 10 credits.",
+        "x-credits": 10,
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "required": true,
+            "description": "Destination to search (city, neighborhood, address). Alias: q.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Paris"
+          },
+          {
+            "name": "checkin",
+            "in": "query",
+            "required": false,
+            "description": "Check-in date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-25"
+          },
+          {
+            "name": "checkout",
+            "in": "query",
+            "required": false,
+            "description": "Check-out date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-29"
+          },
+          {
+            "name": "adults",
+            "in": "query",
+            "required": false,
+            "description": "Number of adults",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 2
+          },
+          {
+            "name": "children",
+            "in": "query",
+            "required": false,
+            "description": "Number of children",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 0
+          },
+          {
+            "name": "infants",
+            "in": "query",
+            "required": false,
+            "description": "Number of infants",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 0
+          },
+          {
+            "name": "pets",
+            "in": "query",
+            "required": false,
+            "description": "Number of pets",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 0
+          },
+          {
+            "name": "price_min",
+            "in": "query",
+            "required": false,
+            "description": "Minimum nightly price filter",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 50
+          },
+          {
+            "name": "price_max",
+            "in": "query",
+            "required": false,
+            "description": "Maximum nightly price filter",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 300
+          },
+          {
+            "name": "room_type",
+            "in": "query",
+            "required": false,
+            "description": "Room type filter",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "entire_home",
+                "private_room",
+                "shared_room",
+                "hotel_room"
+              ]
+            },
+            "example": "entire_home"
+          },
+          {
+            "name": "min_bedrooms",
+            "in": "query",
+            "required": false,
+            "description": "Minimum bedrooms",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          },
+          {
+            "name": "min_beds",
+            "in": "query",
+            "required": false,
+            "description": "Minimum beds",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          },
+          {
+            "name": "min_bathrooms",
+            "in": "query",
+            "required": false,
+            "description": "Minimum bathrooms",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Source result page (18 listings per page)",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Max listings returned from the fetched page",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            },
+            "example": 50
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Offset within the fetched page",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "example": 0
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "description": "Bypass and repopulate the cache",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "example": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data, as JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "location": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "Paris"
+                        },
+                        "page": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 1
+                        },
+                        "page_count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 15
+                        },
+                        "has_more": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ],
+                          "example": true
+                        },
+                        "listings": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "1703490465372485847"
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "uri",
+                                "example": "https://www.airbnb.com/rooms/1703490465372485847"
+                              },
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "Beautiful 4-person apartment - 6th arrondissement/Jardin du Luxembourg"
+                              },
+                              "title": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "Apartment in 6th Arrondissement"
+                              },
+                              "subtitle": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "Architect-renovated with two balconies"
+                              },
+                              "rating": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "value": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 4.88
+                                  },
+                                  "count": {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ],
+                                    "example": 8
+                                  }
+                                }
+                              },
+                              "price": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "amount": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 1601
+                                  },
+                                  "currency": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "$"
+                                  },
+                                  "display": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "$1,601"
+                                  },
+                                  "original": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "$1,780"
+                                  },
+                                  "qualifier": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "for 4 nights"
+                                  },
+                                  "label": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "$1,601 for 4 nights"
+                                  },
+                                  "secondary": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": null
+                                  }
+                                }
+                              },
+                              "room_info": {
+                                "type": [
+                                  "array",
+                                  "null"
+                                ],
+                                "items": {
+                                  "type": "string"
+                                },
+                                "example": [
+                                  "1 bedroom",
+                                  "2 beds",
+                                  "1 bath"
+                                ]
+                              },
+                              "coordinate": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "latitude": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 48.8421
+                                  },
+                                  "longitude": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 2.3353
+                                  }
+                                }
+                              },
+                              "images": {
+                                "type": [
+                                  "array",
+                                  "null"
+                                ],
+                                "items": {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                "example": [
+                                  "https://a0.muscache.com/im/pictures/hosting/Hosting-1703490465372485847/original/8fa652c0.jpeg"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "cached": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ],
+                      "example": false
+                    },
+                    "source": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uri",
+                      "example": "https://www.airbnb.com/s/Paris/homes?adults=2"
+                    },
+                    "pagination": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "total": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 18
+                        },
+                        "limit": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 50
+                        },
+                        "offset": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 0
+                        },
+                        "count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 18
+                        },
+                        "has_more": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ],
+                          "example": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CreditLimitReached"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccountSuspended"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamFailed"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "maviapiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Your maviapi API key, sent as `Authorization: Bearer <key>`. Create one at https://maviapi.com/dashboard/keys."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Machine-readable code, e.g. `rate_limited`."
+          },
+          "message": {
+            "type": "string",
+            "description": "What went wrong, in a sentence."
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "A parameter is missing or cannot be used.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "bad_request",
+              "message": "Missing required query parameter: q"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "No API key was sent, or the key is invalid or revoked (`missing_api_key`, `invalid_api_key`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "missing_api_key",
+              "message": "Provide an API key via the Authorization: Bearer <key> header."
+            }
+          }
+        }
+      },
+      "CreditLimitReached": {
+        "description": "The plan's credits for this period are used up.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "credit_limit_reached",
+              "message": "You've used all 1,000 credits in your Free plan for this period. Upgrade your plan for a higher allotment."
+            }
+          }
+        }
+      },
+      "AccountSuspended": {
+        "description": "The account that owns the key is suspended.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "account_banned",
+              "message": "Your account is suspended."
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Too many requests for this key. Wait the number of seconds in `Retry-After`.",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait before retrying.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "rate_limited",
+              "message": "Rate limit exceeded for this API key."
+            }
+          }
+        }
+      },
+      "UpstreamFailed": {
+        "description": "The source site could not be read this time. Retrying later usually works.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "scrape_failed",
+              "message": "The upstream source could not be fetched"
+            }
+          }
+        }
+      }
+    }
+  }
+}
