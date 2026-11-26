@@ -172,12 +172,13 @@ A request the API answers with an error status raises an `ApiError` (in Go, retu
 | 401 | `missing_api_key` | No API key was sent, or the key is invalid or revoked (`missing_api_key`, `invalid_api_key`). |
 | 402 | `credit_limit_reached` | The plan's credits for this period are used up. |
 | 403 | `account_banned` | The account that owns the key is suspended. |
-| 429 | `rate_limited` | Too many requests for this key. Wait the number of seconds in `Retry-After`. |
+| 410 | `cursor_expired` | The stored copy of the list this cursor walks is gone. Start the list again without cursor. |
+| 429 | `rate_limited` | Too many requests for this key (`rate_limited`), or too many at once for its plan (`concurrency_limited`). Wait the number of seconds in `Retry-After`. |
 | 502 | `scrape_failed` | The source site could not be read this time. Retrying later usually works. |
 
 ## Endpoint reference
 
-Base URL: `https://api.maviapi.com/v1/sites/airbnb`. API version 2026-11-24. The same contract is in [`openapi.json`](openapi.json).
+Base URL: `https://api.maviapi.com/v1/sites/airbnb`. API version 2026-11-26. The same contract is in [`openapi.json`](openapi.json).
 
 ### `GET /explore`
 
@@ -188,8 +189,8 @@ Methods: `explore` (Python, JavaScript/TypeScript, PHP, Ruby, Java) · `Explore`
 Parameters:
 
 - `location` (string, required): Destination to search (city, neighborhood, address). Alias: q. Example: `Rome`.
-- `checkin` (string, optional): Check-in date YYYY-MM-DD. Example: `2026-12-25`.
-- `checkout` (string, optional): Check-out date YYYY-MM-DD. Example: `2026-12-29`.
+- `checkin` (string, optional): Check-in date YYYY-MM-DD. Example: `2026-12-26`.
+- `checkout` (string, optional): Check-out date YYYY-MM-DD. Example: `2026-12-30`.
 - `adults` (integer, optional): Number of adults. Example: `2`.
 - `price_min` (integer, optional): Minimum nightly price filter. Example: `50`.
 - `price_max` (integer, optional): Maximum nightly price filter. Example: `300`.
@@ -200,6 +201,9 @@ Parameters:
 - `limit` (integer, optional): Max listings returned from the fetched page. Example: `50`.
 - `offset` (integer, optional): Offset within the fetched page. Example: `0`.
 - `refresh` (boolean, optional): Bypass and repopulate the cache. Example: `false`.
+- `undefined` (string, optional)
+- `undefined` (string, optional)
+- `undefined` (string, optional)
 
 <details>
 <summary>Example response</summary>
@@ -258,8 +262,11 @@ Parameters:
     "limit": 50,
     "offset": 0,
     "count": 18,
-    "has_more": true
-  }
+    "has_more": true,
+    "next_cursor": null
+  },
+  "fetched_at": null,
+  "age": null
 }
 ```
 
@@ -271,12 +278,13 @@ Fetch a single Airbnb listing by id: name, description, images, coordinates, add
 
 Each successful request uses 10 credits.
 
-Methods: `listing_id` (Python, Ruby) · `listingId` (JavaScript/TypeScript, PHP, Java) · `ListingId` (Go) · `ListingIdAsync` (C#)
+Methods: `listing_by_id` (Python, Ruby) · `listingById` (JavaScript/TypeScript, PHP, Java) · `ListingById` (Go) · `ListingByIdAsync` (C#)
 
 Parameters:
 
 - `id` (string, required, in the path): Airbnb listing (room) id. Example: `36874457`.
 - `refresh` (boolean, optional): Bypass and repopulate the cache. Example: `false`.
+- `undefined` (string, optional)
 
 <details>
 <summary>Example response</summary>
@@ -307,7 +315,9 @@ Parameters:
     "occupancy": 2
   },
   "cached": false,
-  "source": "https://www.airbnb.com/rooms/1703490465372485847"
+  "source": "https://www.airbnb.com/rooms/1703490465372485847",
+  "fetched_at": null,
+  "age": null
 }
 ```
 
@@ -324,8 +334,8 @@ Methods: `search` (Python, JavaScript/TypeScript, PHP, Ruby, Java) · `Search` (
 Parameters:
 
 - `location` (string, required): Destination to search (city, neighborhood, address). Alias: q. Example: `Paris`.
-- `checkin` (string, optional): Check-in date YYYY-MM-DD. Example: `2026-12-25`.
-- `checkout` (string, optional): Check-out date YYYY-MM-DD. Example: `2026-12-29`.
+- `checkin` (string, optional): Check-in date YYYY-MM-DD. Example: `2026-12-26`.
+- `checkout` (string, optional): Check-out date YYYY-MM-DD. Example: `2026-12-30`.
 - `adults` (integer, optional): Number of adults. Example: `2`.
 - `children` (integer, optional): Number of children. Example: `0`.
 - `infants` (integer, optional): Number of infants. Example: `0`.
@@ -340,6 +350,9 @@ Parameters:
 - `limit` (integer, optional): Max listings returned from the fetched page. Example: `50`.
 - `offset` (integer, optional): Offset within the fetched page. Example: `0`.
 - `refresh` (boolean, optional): Bypass and repopulate the cache. Example: `false`.
+- `undefined` (string, optional)
+- `undefined` (string, optional)
+- `undefined` (string, optional)
 
 <details>
 <summary>Example response</summary>
@@ -391,8 +404,11 @@ Parameters:
     "limit": 50,
     "offset": 0,
     "count": 18,
-    "has_more": true
-  }
+    "has_more": true,
+    "next_cursor": null
+  },
+  "fetched_at": null,
+  "age": null
 }
 ```
 
@@ -405,7 +421,7 @@ Parameters:
 - [maviapi MCP server](https://maviapi.com/docs#mcp): the same API as tools for Claude, Cursor and other AI agents.
 - [All maviapi APIs](https://maviapi.com/apis?utm_source=github&utm_medium=readme&utm_campaign=sdk-airbnb). Need a website that is not there? [Ask for it](https://maviapi.com/?utm_source=github&utm_medium=readme&utm_campaign=sdk-airbnb) and get an API for it.
 
-Other unofficial SDKs: [Booking.com](https://github.com/maviapi-sdks/booking-unofficial-sdk) · [GetYourGuide](https://github.com/maviapi-sdks/getyourguide-unofficial-sdk) · [Kiwi.com](https://github.com/maviapi-sdks/kiwi-unofficial-sdk) · [MarineTraffic](https://github.com/maviapi-sdks/marinetraffic-unofficial-sdk) · [Speedtest](https://github.com/maviapi-sdks/speedtest-unofficial-sdk) · [Trainline](https://github.com/maviapi-sdks/trainline-unofficial-sdk) · [Trendyol](https://github.com/maviapi-sdks/trendyol-unofficial-sdk) · [Tripadvisor](https://github.com/maviapi-sdks/tripadvisor-unofficial-sdk) · [Yemeksepeti](https://github.com/maviapi-sdks/yemeksepeti-unofficial-sdk)
+Other unofficial SDKs: [Booking.com](https://github.com/maviapi-sdks/booking-unofficial-sdk) · [GetYourGuide](https://github.com/maviapi-sdks/getyourguide-unofficial-sdk) · [Google Search](https://github.com/maviapi-sdks/google-search-unofficial-sdk) · [Kiwi.com](https://github.com/maviapi-sdks/kiwi-unofficial-sdk) · [MarineTraffic](https://github.com/maviapi-sdks/marinetraffic-unofficial-sdk) · [Speedtest](https://github.com/maviapi-sdks/speedtest-unofficial-sdk) · [Trainline](https://github.com/maviapi-sdks/trainline-unofficial-sdk) · [Trendyol](https://github.com/maviapi-sdks/trendyol-unofficial-sdk) · [Tripadvisor](https://github.com/maviapi-sdks/tripadvisor-unofficial-sdk) · [Yemeksepeti](https://github.com/maviapi-sdks/yemeksepeti-unofficial-sdk)
 
 ## License
 

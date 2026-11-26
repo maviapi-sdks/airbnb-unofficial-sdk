@@ -42,7 +42,7 @@ export class AirbnbClient {
    *
    * Each successful request uses 10 credits.
    */
-  listingId(params) {
+  listingById(params) {
     return this.request("/listing/{id}", params, ["id"]);
   }
 

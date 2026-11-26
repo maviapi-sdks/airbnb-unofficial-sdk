@@ -69,9 +69,12 @@ export interface ExploreParams {
    * Bypass and repopulate the cache
    */
   "refresh"?: boolean;
+  undefined?: string;
+  undefined?: string;
+  undefined?: string;
 }
 
-export interface ListingIdParams {
+export interface ListingByIdParams {
   /**
    * Airbnb listing (room) id
    */
@@ -80,6 +83,7 @@ export interface ListingIdParams {
    * Bypass and repopulate the cache
    */
   "refresh"?: boolean;
+  undefined?: string;
 }
 
 export interface SearchParams {
@@ -151,6 +155,9 @@ export interface SearchParams {
    * Bypass and repopulate the cache
    */
   "refresh"?: boolean;
+  undefined?: string;
+  undefined?: string;
+  undefined?: string;
 }
 
 export declare class AirbnbClient {
@@ -178,6 +185,9 @@ export declare class AirbnbClient {
    *   limit (integer): Max listings returned from the fetched page
    *   offset (integer): Offset within the fetched page
    *   refresh (boolean): Bypass and repopulate the cache
+   *   undefined (string)
+   *   undefined (string)
+   *   undefined (string)
    */
   explore(params: ExploreParams): Promise<Record<string, any>>;
   /**
@@ -189,8 +199,9 @@ export declare class AirbnbClient {
    * Parameters:
    *   id (string, required): Airbnb listing (room) id
    *   refresh (boolean): Bypass and repopulate the cache
+   *   undefined (string)
    */
-  listingId(params: ListingIdParams): Promise<Record<string, any>>;
+  listingById(params: ListingByIdParams): Promise<Record<string, any>>;
   /**
    * Search Airbnb stays by location and dates; returns listings with name, price,
    * rating, room facts, coordinates and images. Paginated (?page, ?limit/?offset).
@@ -217,6 +228,9 @@ export declare class AirbnbClient {
    *   limit (integer): Max listings returned from the fetched page
    *   offset (integer): Offset within the fetched page
    *   refresh (boolean): Bypass and repopulate the cache
+   *   undefined (string)
+   *   undefined (string)
+   *   undefined (string)
    */
   search(params: SearchParams): Promise<Record<string, any>>;
 }

@@ -59,12 +59,15 @@ class AirbnbClient
      *   $limit (integer): Max listings returned from the fetched page
      *   $offset (integer): Offset within the fetched page
      *   $refresh (boolean): Bypass and repopulate the cache
+     *   $undefined (string)
+     *   $undefined (string)
+     *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function explore(string $location, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $price_min = null, ?int $price_max = null, ?string $room_type = null, ?bool $details = null, ?int $top = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?bool $refresh = null): array
+    public function explore(string $location, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $price_min = null, ?int $price_max = null, ?string $room_type = null, ?bool $details = null, ?int $top = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?bool $refresh = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
     {
-        return $this->get('/explore', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'details' => $details, 'top' => $top, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'refresh' => $refresh]);
+        return $this->get('/explore', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'details' => $details, 'top' => $top, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'refresh' => $refresh, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
     }
 
     /**
@@ -76,12 +79,13 @@ class AirbnbClient
      * Parameters:
      *   $id (string, required): Airbnb listing (room) id
      *   $refresh (boolean): Bypass and repopulate the cache
+     *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function listingId(string $id, ?bool $refresh = null): array
+    public function listingById(string $id, ?bool $refresh = null, ?string $undefined = null): array
     {
-        return $this->get('/listing/{id}', ['id' => $id, 'refresh' => $refresh]);
+        return $this->get('/listing/{id}', ['id' => $id, 'refresh' => $refresh, undefined => $undefined]);
     }
 
     /**
@@ -110,12 +114,15 @@ class AirbnbClient
      *   $limit (integer): Max listings returned from the fetched page
      *   $offset (integer): Offset within the fetched page
      *   $refresh (boolean): Bypass and repopulate the cache
+     *   $undefined (string)
+     *   $undefined (string)
+     *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function search(string $location, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $infants = null, ?int $pets = null, ?int $price_min = null, ?int $price_max = null, ?string $room_type = null, ?int $min_bedrooms = null, ?int $min_beds = null, ?int $min_bathrooms = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?bool $refresh = null): array
+    public function search(string $location, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $infants = null, ?int $pets = null, ?int $price_min = null, ?int $price_max = null, ?string $room_type = null, ?int $min_bedrooms = null, ?int $min_beds = null, ?int $min_bathrooms = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?bool $refresh = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
     {
-        return $this->get('/search', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'infants' => $infants, 'pets' => $pets, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'min_bedrooms' => $min_bedrooms, 'min_beds' => $min_beds, 'min_bathrooms' => $min_bathrooms, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'refresh' => $refresh]);
+        return $this->get('/search', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'infants' => $infants, 'pets' => $pets, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'min_bedrooms' => $min_bedrooms, 'min_beds' => $min_beds, 'min_bathrooms' => $min_bathrooms, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'refresh' => $refresh, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
     }
 
     /**

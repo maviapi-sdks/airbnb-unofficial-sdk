@@ -49,7 +49,7 @@ class AirbnbClient:
         self.base_url = root.rstrip("/") + "/v1/sites/airbnb"
         self.timeout = timeout
 
-    def explore(self, *, location: str, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, price_min: Optional[int] = None, price_max: Optional[int] = None, room_type: Optional[str] = None, details: Optional[bool] = None, top: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, refresh: Optional[bool] = None) -> Dict[str, Any]:
+    def explore(self, *, location: str, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, price_min: Optional[int] = None, price_max: Optional[int] = None, room_type: Optional[str] = None, details: Optional[bool] = None, top: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, refresh: Optional[bool] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
         One-call stay discovery: search a location and optionally enrich the top results
         with full listing details. Chains search -> listing server-side.
@@ -72,10 +72,13 @@ class AirbnbClient:
           limit (integer): Max listings returned from the fetched page
           offset (integer): Offset within the fetched page
           refresh (boolean): Bypass and repopulate the cache
+          undefined (string)
+          undefined (string)
+          undefined (string)
         """
-        return self._get("/explore", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "price_min": price_min, "price_max": price_max, "room_type": room_type, "details": details, "top": top, "page": page, "limit": limit, "offset": offset, "refresh": refresh})
+        return self._get("/explore", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "price_min": price_min, "price_max": price_max, "room_type": room_type, "details": details, "top": top, "page": page, "limit": limit, "offset": offset, "refresh": refresh, undefined: undefined, undefined: undefined, undefined: undefined})
 
-    def listing_id(self, *, id: str, refresh: Optional[bool] = None) -> Dict[str, Any]:
+    def listing_by_id(self, *, id: str, refresh: Optional[bool] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
         Fetch a single Airbnb listing by id: name, description, images, coordinates,
         address, rating and occupancy.
@@ -85,10 +88,11 @@ class AirbnbClient:
         Parameters:
           id (string, required): Airbnb listing (room) id
           refresh (boolean): Bypass and repopulate the cache
+          undefined (string)
         """
-        return self._get("/listing/{id}", {"id": id, "refresh": refresh})
+        return self._get("/listing/{id}", {"id": id, "refresh": refresh, undefined: undefined})
 
-    def search(self, *, location: str, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, children: Optional[int] = None, infants: Optional[int] = None, pets: Optional[int] = None, price_min: Optional[int] = None, price_max: Optional[int] = None, room_type: Optional[str] = None, min_bedrooms: Optional[int] = None, min_beds: Optional[int] = None, min_bathrooms: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, refresh: Optional[bool] = None) -> Dict[str, Any]:
+    def search(self, *, location: str, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, children: Optional[int] = None, infants: Optional[int] = None, pets: Optional[int] = None, price_min: Optional[int] = None, price_max: Optional[int] = None, room_type: Optional[str] = None, min_bedrooms: Optional[int] = None, min_beds: Optional[int] = None, min_bathrooms: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, refresh: Optional[bool] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
         Search Airbnb stays by location and dates; returns listings with name, price,
         rating, room facts, coordinates and images. Paginated (?page, ?limit/?offset).
@@ -115,8 +119,11 @@ class AirbnbClient:
           limit (integer): Max listings returned from the fetched page
           offset (integer): Offset within the fetched page
           refresh (boolean): Bypass and repopulate the cache
+          undefined (string)
+          undefined (string)
+          undefined (string)
         """
-        return self._get("/search", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "infants": infants, "pets": pets, "price_min": price_min, "price_max": price_max, "room_type": room_type, "min_bedrooms": min_bedrooms, "min_beds": min_beds, "min_bathrooms": min_bathrooms, "page": page, "limit": limit, "offset": offset, "refresh": refresh})
+        return self._get("/search", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "infants": infants, "pets": pets, "price_min": price_min, "price_max": price_max, "room_type": room_type, "min_bedrooms": min_bedrooms, "min_beds": min_beds, "min_bathrooms": min_bathrooms, "page": page, "limit": limit, "offset": offset, "refresh": refresh, undefined: undefined, undefined: undefined, undefined: undefined})
 
     def _get(self, path: str, params: Dict[str, Any]) -> Dict[str, Any]:
         query = {}

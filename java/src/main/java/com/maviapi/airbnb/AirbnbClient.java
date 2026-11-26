@@ -82,6 +82,9 @@ public class AirbnbClient {
      *   limit (integer): Max listings returned from the fetched page
      *   offset (integer): Offset within the fetched page
      *   refresh (boolean): Bypass and repopulate the cache
+     *   undefined (string)
+     *   undefined (string)
+     *   undefined (string)
      */
     public String explore(Map<String, Object> params) {
         return get("/explore", params, "location");
@@ -96,8 +99,9 @@ public class AirbnbClient {
      * Parameters:
      *   id (string, required): Airbnb listing (room) id
      *   refresh (boolean): Bypass and repopulate the cache
+     *   undefined (string)
      */
-    public String listingId(Map<String, Object> params) {
+    public String listingById(Map<String, Object> params) {
         return get("/listing/{id}", params, "id");
     }
 
@@ -127,6 +131,9 @@ public class AirbnbClient {
      *   limit (integer): Max listings returned from the fetched page
      *   offset (integer): Offset within the fetched page
      *   refresh (boolean): Bypass and repopulate the cache
+     *   undefined (string)
+     *   undefined (string)
+     *   undefined (string)
      */
     public String search(Map<String, Object> params) {
         return get("/search", params, "location");

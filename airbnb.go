@@ -86,11 +86,14 @@ func New(apiKey string) *Client {
 //   - limit (integer): Max listings returned from the fetched page
 //   - offset (integer): Offset within the fetched page
 //   - refresh (boolean): Bypass and repopulate the cache
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) Explore(ctx context.Context, params Params) (json.RawMessage, error) {
 	return c.get(ctx, "/explore", params, "location")
 }
 
-// ListingId: Fetch a single Airbnb listing by id: name, description, images, coordinates,
+// ListingById: Fetch a single Airbnb listing by id: name, description, images, coordinates,
 // address, rating and occupancy.
 //
 // Each successful request uses 10 credits.
@@ -99,7 +102,8 @@ func (c *Client) Explore(ctx context.Context, params Params) (json.RawMessage, e
 //
 //   - id (string, required): Airbnb listing (room) id
 //   - refresh (boolean): Bypass and repopulate the cache
-func (c *Client) ListingId(ctx context.Context, params Params) (json.RawMessage, error) {
+//   - undefined (string)
+func (c *Client) ListingById(ctx context.Context, params Params) (json.RawMessage, error) {
 	return c.get(ctx, "/listing/{id}", params, "id")
 }
 
@@ -129,6 +133,9 @@ func (c *Client) ListingId(ctx context.Context, params Params) (json.RawMessage,
 //   - limit (integer): Max listings returned from the fetched page
 //   - offset (integer): Offset within the fetched page
 //   - refresh (boolean): Bypass and repopulate the cache
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) Search(ctx context.Context, params Params) (json.RawMessage, error) {
 	return c.get(ctx, "/search", params, "location")
 }

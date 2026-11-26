@@ -54,6 +54,9 @@ module AirbnbSdk
     #   limit (integer): Max listings returned from the fetched page
     #   offset (integer): Offset within the fetched page
     #   refresh (boolean): Bypass and repopulate the cache
+    #   undefined (string)
+    #   undefined (string)
+    #   undefined (string)
     def explore(**params)
       get("/explore", params, %w[location])
     end
@@ -66,7 +69,8 @@ module AirbnbSdk
     # Parameters:
     #   id (string, required): Airbnb listing (room) id
     #   refresh (boolean): Bypass and repopulate the cache
-    def listing_id(**params)
+    #   undefined (string)
+    def listing_by_id(**params)
       get("/listing/{id}", params, %w[id])
     end
 
@@ -95,6 +99,9 @@ module AirbnbSdk
     #   limit (integer): Max listings returned from the fetched page
     #   offset (integer): Offset within the fetched page
     #   refresh (boolean): Bypass and repopulate the cache
+    #   undefined (string)
+    #   undefined (string)
+    #   undefined (string)
     def search(**params)
       get("/search", params, %w[location])
     end

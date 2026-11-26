@@ -61,6 +61,9 @@ public class AirbnbClient
     //   limit (integer): Max listings returned from the fetched page
     //   offset (integer): Offset within the fetched page
     //   refresh (boolean): Bypass and repopulate the cache
+    //   undefined (string)
+    //   undefined (string)
+    //   undefined (string)
     public Task<JsonElement> ExploreAsync(IDictionary<string, object?> parameters, CancellationToken cancellationToken = default) =>
         GetAsync("/explore", parameters, cancellationToken, "location");
 
@@ -72,7 +75,8 @@ public class AirbnbClient
     // Parameters:
     //   id (string, required): Airbnb listing (room) id
     //   refresh (boolean): Bypass and repopulate the cache
-    public Task<JsonElement> ListingIdAsync(IDictionary<string, object?> parameters, CancellationToken cancellationToken = default) =>
+    //   undefined (string)
+    public Task<JsonElement> ListingByIdAsync(IDictionary<string, object?> parameters, CancellationToken cancellationToken = default) =>
         GetAsync("/listing/{id}", parameters, cancellationToken, "id");
 
     // Search Airbnb stays by location and dates; returns listings with name, price,
@@ -100,6 +104,9 @@ public class AirbnbClient
     //   limit (integer): Max listings returned from the fetched page
     //   offset (integer): Offset within the fetched page
     //   refresh (boolean): Bypass and repopulate the cache
+    //   undefined (string)
+    //   undefined (string)
+    //   undefined (string)
     public Task<JsonElement> SearchAsync(IDictionary<string, object?> parameters, CancellationToken cancellationToken = default) =>
         GetAsync("/search", parameters, cancellationToken, "location");
 
