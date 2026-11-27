@@ -18,57 +18,53 @@ export declare class ApiError extends Error {
 
 export interface ExploreParams {
   /**
-   * Destination to search (city, neighborhood, address). Alias: q
+   * destination to search (city, neighborhood, address), e.g. "Rome"
    */
-  "location": string;
+  "location"?: string;
   /**
-   * Check-in date YYYY-MM-DD
+   * check-in date YYYY-MM-DD
    */
   "checkin"?: string;
   /**
-   * Check-out date YYYY-MM-DD
+   * check-out date YYYY-MM-DD
    */
   "checkout"?: string;
   /**
-   * Number of adults
+   * number of adults
    */
-  "adults"?: number;
+  "adults"?: string;
   /**
-   * Minimum nightly price filter
+   * minimum nightly price
    */
-  "price_min"?: number;
+  "price_min"?: string;
   /**
-   * Maximum nightly price filter
+   * maximum nightly price
    */
-  "price_max"?: number;
+  "price_max"?: string;
   /**
-   * Room type filter. One of: entire_home, private_room, shared_room, hotel_room
+   * entire_home, private_room, shared_room or hotel_room
    */
   "room_type"?: string;
   /**
-   * Enrich the top results with full listing details (description, images, occupancy)
+   * true to add full listing details to the top results
    */
   "details"?: boolean;
   /**
-   * How many top results to enrich when details=true. One of: 1, 2, 3, 4, 5
+   * how many top results to enrich when details=true, 1 to 5. One of: 1, 2, 3, 4, 5
    */
   "top"?: number;
   /**
-   * Source result page (18 per page)
+   * result page, 1-based (18 listings per page)
    */
   "page"?: number;
   /**
-   * Max listings returned from the fetched page
+   * Rows in one page, 1 to 200 (default 50)
    */
   "limit"?: number;
   /**
-   * Offset within the fetched page
+   * Rows to skip before the page starts (default 0)
    */
   "offset"?: number;
-  /**
-   * Bypass and repopulate the cache
-   */
-  "refresh"?: boolean;
   undefined?: string;
   undefined?: string;
   undefined?: string;
@@ -76,85 +72,77 @@ export interface ExploreParams {
 
 export interface ListingByIdParams {
   /**
-   * Airbnb listing (room) id
+   * Airbnb listing (room) id, the number in https://www.airbnb.com/rooms/<id>
    */
   "id": string;
-  /**
-   * Bypass and repopulate the cache
-   */
-  "refresh"?: boolean;
   undefined?: string;
 }
 
 export interface SearchParams {
   /**
-   * Destination to search (city, neighborhood, address). Alias: q
+   * destination to search (city, neighborhood, address), e.g. "Paris"
    */
-  "location": string;
+  "location"?: string;
   /**
-   * Check-in date YYYY-MM-DD
+   * check-in date YYYY-MM-DD
    */
   "checkin"?: string;
   /**
-   * Check-out date YYYY-MM-DD
+   * check-out date YYYY-MM-DD
    */
   "checkout"?: string;
   /**
-   * Number of adults
+   * number of adults
    */
-  "adults"?: number;
+  "adults"?: string;
   /**
-   * Number of children
+   * number of children
    */
-  "children"?: number;
+  "children"?: string;
   /**
-   * Number of infants
+   * number of infants
    */
-  "infants"?: number;
+  "infants"?: string;
   /**
-   * Number of pets
+   * number of pets
    */
-  "pets"?: number;
+  "pets"?: string;
   /**
-   * Minimum nightly price filter
+   * minimum nightly price
    */
-  "price_min"?: number;
+  "price_min"?: string;
   /**
-   * Maximum nightly price filter
+   * maximum nightly price
    */
-  "price_max"?: number;
+  "price_max"?: string;
   /**
-   * Room type filter. One of: entire_home, private_room, shared_room, hotel_room
+   * entire_home, private_room, shared_room or hotel_room
    */
   "room_type"?: string;
   /**
-   * Minimum bedrooms
+   * minimum bedrooms
    */
-  "min_bedrooms"?: number;
+  "min_bedrooms"?: string;
   /**
-   * Minimum beds
+   * minimum beds
    */
-  "min_beds"?: number;
+  "min_beds"?: string;
   /**
-   * Minimum bathrooms
+   * minimum bathrooms
    */
-  "min_bathrooms"?: number;
+  "min_bathrooms"?: string;
   /**
-   * Source result page (18 listings per page)
+   * result page, 1-based (18 listings per page)
    */
   "page"?: number;
   /**
-   * Max listings returned from the fetched page
+   * Rows in one page, 1 to 200 (default 50)
    */
   "limit"?: number;
   /**
-   * Offset within the fetched page
+   * Rows to skip before the page starts (default 0)
    */
   "offset"?: number;
-  /**
-   * Bypass and repopulate the cache
-   */
-  "refresh"?: boolean;
   undefined?: string;
   undefined?: string;
   undefined?: string;
@@ -164,73 +152,74 @@ export declare class AirbnbClient {
   constructor(options?: ClientOptions);
   request(path: string, params?: Record<string, unknown>, required?: string[]): Promise<Record<string, any>>;
   /**
-   * One-call stay discovery: search a location and optionally enrich the top results
-   * with full listing details. Chains search -> listing server-side.
+   * Airbnb stays for a destination, one result page (18 listings) in Airbnb's own order,
+   * like /search, and when details=true the first `top` listings also carry `details`
+   * with their full description, all photos and guest occupancy (the other rows then
+   * carry details: null).
+   *
+   * Each successful request uses 5 credits.
    *
    * Parameters:
-   *   location (string, required): Destination to search (city, neighborhood,
-   *     address). Alias: q
-   *   checkin (string): Check-in date YYYY-MM-DD
-   *   checkout (string): Check-out date YYYY-MM-DD
-   *   adults (integer): Number of adults
-   *   price_min (integer): Minimum nightly price filter
-   *   price_max (integer): Maximum nightly price filter
-   *   room_type (string): Room type filter. One of: entire_home, private_room,
-   *     shared_room, hotel_room
-   *   details (boolean): Enrich the top results with full listing details
-   *     (description, images, occupancy)
-   *   top (integer): How many top results to enrich when details=true. One of: 1, 2,
-   *     3, 4, 5
-   *   page (integer): Source result page (18 per page)
-   *   limit (integer): Max listings returned from the fetched page
-   *   offset (integer): Offset within the fetched page
-   *   refresh (boolean): Bypass and repopulate the cache
+   *   location (string): destination to search (city, neighborhood, address), e.g.
+   *     "Rome"
+   *   checkin (string): check-in date YYYY-MM-DD
+   *   checkout (string): check-out date YYYY-MM-DD
+   *   adults (string): number of adults
+   *   price_min (string): minimum nightly price
+   *   price_max (string): maximum nightly price
+   *   room_type (string): entire_home, private_room, shared_room or hotel_room
+   *   details (boolean): true to add full listing details to the top results
+   *   top (integer): how many top results to enrich when details=true, 1 to 5. One of:
+   *     1, 2, 3, 4, 5
+   *   page (integer): result page, 1-based (18 listings per page)
+   *   limit (integer): Rows in one page, 1 to 200 (default 50)
+   *   offset (integer): Rows to skip before the page starts (default 0)
    *   undefined (string)
    *   undefined (string)
    *   undefined (string)
    */
-  explore(params: ExploreParams): Promise<Record<string, any>>;
+  explore(params?: ExploreParams): Promise<Record<string, any>>;
   /**
-   * Fetch a single Airbnb listing by id: name, description, images, coordinates,
-   * address, rating and occupancy.
+   * One Airbnb listing (room) by id: name, description, photo URLs, coordinates,
+   * address, rating and guest occupancy.
    *
-   * Each successful request uses 10 credits.
+   * Each successful request uses 5 credits.
    *
    * Parameters:
-   *   id (string, required): Airbnb listing (room) id
-   *   refresh (boolean): Bypass and repopulate the cache
+   *   id (string, required): Airbnb listing (room) id, the number in
+   *     https://www.airbnb.com/rooms/<id>
    *   undefined (string)
    */
   listingById(params: ListingByIdParams): Promise<Record<string, any>>;
   /**
-   * Search Airbnb stays by location and dates; returns listings with name, price,
-   * rating, room facts, coordinates and images. Paginated (?page, ?limit/?offset).
+   * Airbnb stays for a destination, one result page (18 listings) at a time in Airbnb's
+   * own order: name, title, subtitle, rating, price as shown (total for the stay when
+   * dates are given), room facts, coordinates and photos. Also returns page_count and
+   * has_more for walking the pages.
    *
-   * Each successful request uses 10 credits.
+   * Each successful request uses 5 credits.
    *
    * Parameters:
-   *   location (string, required): Destination to search (city, neighborhood,
-   *     address). Alias: q
-   *   checkin (string): Check-in date YYYY-MM-DD
-   *   checkout (string): Check-out date YYYY-MM-DD
-   *   adults (integer): Number of adults
-   *   children (integer): Number of children
-   *   infants (integer): Number of infants
-   *   pets (integer): Number of pets
-   *   price_min (integer): Minimum nightly price filter
-   *   price_max (integer): Maximum nightly price filter
-   *   room_type (string): Room type filter. One of: entire_home, private_room,
-   *     shared_room, hotel_room
-   *   min_bedrooms (integer): Minimum bedrooms
-   *   min_beds (integer): Minimum beds
-   *   min_bathrooms (integer): Minimum bathrooms
-   *   page (integer): Source result page (18 listings per page)
-   *   limit (integer): Max listings returned from the fetched page
-   *   offset (integer): Offset within the fetched page
-   *   refresh (boolean): Bypass and repopulate the cache
+   *   location (string): destination to search (city, neighborhood, address), e.g.
+   *     "Paris"
+   *   checkin (string): check-in date YYYY-MM-DD
+   *   checkout (string): check-out date YYYY-MM-DD
+   *   adults (string): number of adults
+   *   children (string): number of children
+   *   infants (string): number of infants
+   *   pets (string): number of pets
+   *   price_min (string): minimum nightly price
+   *   price_max (string): maximum nightly price
+   *   room_type (string): entire_home, private_room, shared_room or hotel_room
+   *   min_bedrooms (string): minimum bedrooms
+   *   min_beds (string): minimum beds
+   *   min_bathrooms (string): minimum bathrooms
+   *   page (integer): result page, 1-based (18 listings per page)
+   *   limit (integer): Rows in one page, 1 to 200 (default 50)
+   *   offset (integer): Rows to skip before the page starts (default 0)
    *   undefined (string)
    *   undefined (string)
    *   undefined (string)
    */
-  search(params: SearchParams): Promise<Record<string, any>>;
+  search(params?: SearchParams): Promise<Record<string, any>>;
 }

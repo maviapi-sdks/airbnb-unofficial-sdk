@@ -38,91 +38,92 @@ class AirbnbClient
     }
 
     /**
-     * One-call stay discovery: search a location and optionally enrich the top results
-     * with full listing details. Chains search -> listing server-side.
+     * Airbnb stays for a destination, one result page (18 listings) in Airbnb's own order,
+     * like /search, and when details=true the first `top` listings also carry `details`
+     * with their full description, all photos and guest occupancy (the other rows then
+     * carry details: null).
+     *
+     * Each successful request uses 5 credits.
      *
      * Parameters:
-     *   $location (string, required): Destination to search (city, neighborhood,
-     *     address). Alias: q
-     *   $checkin (string): Check-in date YYYY-MM-DD
-     *   $checkout (string): Check-out date YYYY-MM-DD
-     *   $adults (integer): Number of adults
-     *   $price_min (integer): Minimum nightly price filter
-     *   $price_max (integer): Maximum nightly price filter
-     *   $room_type (string): Room type filter. One of: entire_home, private_room,
-     *     shared_room, hotel_room
-     *   $details (boolean): Enrich the top results with full listing details
-     *     (description, images, occupancy)
-     *   $top (integer): How many top results to enrich when details=true. One of: 1, 2,
-     *     3, 4, 5
-     *   $page (integer): Source result page (18 per page)
-     *   $limit (integer): Max listings returned from the fetched page
-     *   $offset (integer): Offset within the fetched page
-     *   $refresh (boolean): Bypass and repopulate the cache
+     *   $location (string): destination to search (city, neighborhood, address), e.g.
+     *     "Rome"
+     *   $checkin (string): check-in date YYYY-MM-DD
+     *   $checkout (string): check-out date YYYY-MM-DD
+     *   $adults (string): number of adults
+     *   $price_min (string): minimum nightly price
+     *   $price_max (string): maximum nightly price
+     *   $room_type (string): entire_home, private_room, shared_room or hotel_room
+     *   $details (boolean): true to add full listing details to the top results
+     *   $top (integer): how many top results to enrich when details=true, 1 to 5. One
+     *     of: 1, 2, 3, 4, 5
+     *   $page (integer): result page, 1-based (18 listings per page)
+     *   $limit (integer): Rows in one page, 1 to 200 (default 50)
+     *   $offset (integer): Rows to skip before the page starts (default 0)
      *   $undefined (string)
      *   $undefined (string)
      *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function explore(string $location, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $price_min = null, ?int $price_max = null, ?string $room_type = null, ?bool $details = null, ?int $top = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?bool $refresh = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function explore(?string $location = null, ?string $checkin = null, ?string $checkout = null, ?string $adults = null, ?string $price_min = null, ?string $price_max = null, ?string $room_type = null, ?bool $details = null, ?int $top = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
     {
-        return $this->get('/explore', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'details' => $details, 'top' => $top, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'refresh' => $refresh, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/explore', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'details' => $details, 'top' => $top, 'page' => $page, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
     }
 
     /**
-     * Fetch a single Airbnb listing by id: name, description, images, coordinates,
-     * address, rating and occupancy.
+     * One Airbnb listing (room) by id: name, description, photo URLs, coordinates,
+     * address, rating and guest occupancy.
      *
-     * Each successful request uses 10 credits.
+     * Each successful request uses 5 credits.
      *
      * Parameters:
-     *   $id (string, required): Airbnb listing (room) id
-     *   $refresh (boolean): Bypass and repopulate the cache
+     *   $id (string, required): Airbnb listing (room) id, the number in
+     *     https://www.airbnb.com/rooms/<id>
      *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function listingById(string $id, ?bool $refresh = null, ?string $undefined = null): array
+    public function listingById(string $id, ?string $undefined = null): array
     {
-        return $this->get('/listing/{id}', ['id' => $id, 'refresh' => $refresh, undefined => $undefined]);
+        return $this->get('/listing/{id}', ['id' => $id, undefined => $undefined]);
     }
 
     /**
-     * Search Airbnb stays by location and dates; returns listings with name, price,
-     * rating, room facts, coordinates and images. Paginated (?page, ?limit/?offset).
+     * Airbnb stays for a destination, one result page (18 listings) at a time in Airbnb's
+     * own order: name, title, subtitle, rating, price as shown (total for the stay when
+     * dates are given), room facts, coordinates and photos. Also returns page_count and
+     * has_more for walking the pages.
      *
-     * Each successful request uses 10 credits.
+     * Each successful request uses 5 credits.
      *
      * Parameters:
-     *   $location (string, required): Destination to search (city, neighborhood,
-     *     address). Alias: q
-     *   $checkin (string): Check-in date YYYY-MM-DD
-     *   $checkout (string): Check-out date YYYY-MM-DD
-     *   $adults (integer): Number of adults
-     *   $children (integer): Number of children
-     *   $infants (integer): Number of infants
-     *   $pets (integer): Number of pets
-     *   $price_min (integer): Minimum nightly price filter
-     *   $price_max (integer): Maximum nightly price filter
-     *   $room_type (string): Room type filter. One of: entire_home, private_room,
-     *     shared_room, hotel_room
-     *   $min_bedrooms (integer): Minimum bedrooms
-     *   $min_beds (integer): Minimum beds
-     *   $min_bathrooms (integer): Minimum bathrooms
-     *   $page (integer): Source result page (18 listings per page)
-     *   $limit (integer): Max listings returned from the fetched page
-     *   $offset (integer): Offset within the fetched page
-     *   $refresh (boolean): Bypass and repopulate the cache
+     *   $location (string): destination to search (city, neighborhood, address), e.g.
+     *     "Paris"
+     *   $checkin (string): check-in date YYYY-MM-DD
+     *   $checkout (string): check-out date YYYY-MM-DD
+     *   $adults (string): number of adults
+     *   $children (string): number of children
+     *   $infants (string): number of infants
+     *   $pets (string): number of pets
+     *   $price_min (string): minimum nightly price
+     *   $price_max (string): maximum nightly price
+     *   $room_type (string): entire_home, private_room, shared_room or hotel_room
+     *   $min_bedrooms (string): minimum bedrooms
+     *   $min_beds (string): minimum beds
+     *   $min_bathrooms (string): minimum bathrooms
+     *   $page (integer): result page, 1-based (18 listings per page)
+     *   $limit (integer): Rows in one page, 1 to 200 (default 50)
+     *   $offset (integer): Rows to skip before the page starts (default 0)
      *   $undefined (string)
      *   $undefined (string)
      *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function search(string $location, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $infants = null, ?int $pets = null, ?int $price_min = null, ?int $price_max = null, ?string $room_type = null, ?int $min_bedrooms = null, ?int $min_beds = null, ?int $min_bathrooms = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?bool $refresh = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function search(?string $location = null, ?string $checkin = null, ?string $checkout = null, ?string $adults = null, ?string $children = null, ?string $infants = null, ?string $pets = null, ?string $price_min = null, ?string $price_max = null, ?string $room_type = null, ?string $min_bedrooms = null, ?string $min_beds = null, ?string $min_bathrooms = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
     {
-        return $this->get('/search', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'infants' => $infants, 'pets' => $pets, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'min_bedrooms' => $min_bedrooms, 'min_beds' => $min_beds, 'min_bathrooms' => $min_bathrooms, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'refresh' => $refresh, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/search', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'infants' => $infants, 'pets' => $pets, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'min_bedrooms' => $min_bedrooms, 'min_beds' => $min_beds, 'min_bathrooms' => $min_bathrooms, 'page' => $page, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
     }
 
     /**

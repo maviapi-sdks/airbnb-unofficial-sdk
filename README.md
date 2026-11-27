@@ -152,9 +152,9 @@ Console.WriteLine(result);
 
 | Endpoint | What it returns | Credits per call |
 |---|---|---|
-| [`GET /explore`](#get-explore) | One-call stay discovery: search a location and optionally enrich the top results with full listing details. | 1 |
-| [`GET /listing/{id}`](#get-listingid) | Fetch a single Airbnb listing by id: name, description, images, coordinates, address, rating and occupancy. | 10 |
-| [`GET /search`](#get-search) | Search Airbnb stays by location and dates; returns listings with name, price, rating, room facts, coordinates and images. | 10 |
+| [`GET /explore`](#get-explore) | Airbnb stays for a destination, one result page (18 listings) in Airbnb's own order, like /search, and when details=true the first `top` listings also carry `details` with their full description, all photos and guest occupancy (the other rows then carry details: null). | 5 |
+| [`GET /listing/{id}`](#get-listingid) | One Airbnb listing (room) by id: name, description, photo URLs, coordinates, address, rating and guest occupancy. | 5 |
+| [`GET /search`](#get-search) | Airbnb stays for a destination, one result page (18 listings) at a time in Airbnb's own order: name, title, subtitle, rating, price as shown (total for the stay when dates are given), room facts, coordinates and photos. | 5 |
 
 Try each one in the browser on the [Airbnb API page](https://maviapi.com/apis/airbnb?utm_source=github&utm_medium=readme&utm_campaign=sdk-airbnb).
 
@@ -168,7 +168,7 @@ A request the API answers with an error status raises an `ApiError` (in Go, retu
 
 | Status | Code | Meaning |
 |---|---|---|
-| 400 | `bad_request` | A parameter is missing or cannot be used. |
+| 400 | `bad_request` | A parameter is missing or cannot be used (`bad_request`), or, with the `x-maviapi-strict: 1` request header, a query param the operation does not take was sent (`unknown_param`, with the names in `params`). |
 | 401 | `missing_api_key` | No API key was sent, or the key is invalid or revoked (`missing_api_key`, `invalid_api_key`). |
 | 402 | `credit_limit_reached` | The plan's credits for this period are used up. |
 | 403 | `account_banned` | The account that owns the key is suspended. |
@@ -178,29 +178,30 @@ A request the API answers with an error status raises an `ApiError` (in Go, retu
 
 ## Endpoint reference
 
-Base URL: `https://api.maviapi.com/v1/sites/airbnb`. API version 2026-11-26. The same contract is in [`openapi.json`](openapi.json).
+Base URL: `https://api.maviapi.com/v1/sites/airbnb`. API version 2026-11-27. The same contract is in [`openapi.json`](openapi.json).
 
 ### `GET /explore`
 
-One-call stay discovery: search a location and optionally enrich the top results with full listing details. Chains search -> listing server-side.
+Airbnb stays for a destination, one result page (18 listings) in Airbnb's own order, like /search, and when details=true the first `top` listings also carry `details` with their full description, all photos and guest occupancy (the other rows then carry details: null).
+
+Each successful request uses 5 credits.
 
 Methods: `explore` (Python, JavaScript/TypeScript, PHP, Ruby, Java) · `Explore` (Go) · `ExploreAsync` (C#)
 
 Parameters:
 
-- `location` (string, required): Destination to search (city, neighborhood, address). Alias: q. Example: `Rome`.
-- `checkin` (string, optional): Check-in date YYYY-MM-DD. Example: `2026-12-26`.
-- `checkout` (string, optional): Check-out date YYYY-MM-DD. Example: `2026-12-30`.
-- `adults` (integer, optional): Number of adults. Example: `2`.
-- `price_min` (integer, optional): Minimum nightly price filter. Example: `50`.
-- `price_max` (integer, optional): Maximum nightly price filter. Example: `300`.
-- `room_type` (string, optional): Room type filter. One of: `entire_home`, `private_room`, `shared_room`, `hotel_room`. Example: `entire_home`.
-- `details` (boolean, optional): Enrich the top results with full listing details (description, images, occupancy). Example: `true`.
-- `top` (integer, optional): How many top results to enrich when details=true. One of: `1`, `2`, `3`, `4`, `5`. Example: `3`.
-- `page` (integer, optional): Source result page (18 per page). Example: `1`.
-- `limit` (integer, optional): Max listings returned from the fetched page. Example: `50`.
-- `offset` (integer, optional): Offset within the fetched page. Example: `0`.
-- `refresh` (boolean, optional): Bypass and repopulate the cache. Example: `false`.
+- `location` (string, optional): destination to search (city, neighborhood, address), e.g. "Rome". Example: `Rome`.
+- `checkin` (string, optional): check-in date YYYY-MM-DD.
+- `checkout` (string, optional): check-out date YYYY-MM-DD.
+- `adults` (string, optional): number of adults.
+- `price_min` (string, optional): minimum nightly price.
+- `price_max` (string, optional): maximum nightly price.
+- `room_type` (string, optional): entire_home, private_room, shared_room or hotel_room.
+- `details` (boolean, optional): true to add full listing details to the top results. Example: `false`.
+- `top` (integer, optional): how many top results to enrich when details=true, 1 to 5. One of: `1`, `2`, `3`, `4`, `5`. Example: `3`.
+- `page` (integer, optional): result page, 1-based (18 listings per page). Example: `1`.
+- `limit` (integer, optional): Rows in one page, 1 to 200 (default 50).
+- `offset` (integer, optional): Rows to skip before the page starts (default 0).
 - `undefined` (string, optional)
 - `undefined` (string, optional)
 - `undefined` (string, optional)
@@ -217,52 +218,52 @@ Parameters:
     "has_more": true,
     "listings": [
       {
-        "id": "1703490465372485847",
-        "url": "https://www.airbnb.com/rooms/1703490465372485847",
-        "name": "Beautiful 4-person apartment - 6th arrondissement/Jardin du Luxembourg",
-        "title": "Apartment in 6th Arrondissement",
-        "subtitle": "Architect-renovated with two balconies",
+        "id": "48090007",
+        "url": "https://www.airbnb.com/rooms/48090007",
+        "name": "Colosseum art déco' elegant room",
+        "title": "Room in Rome",
+        "subtitle": "Colosseum art déco' elegant room",
         "rating": {
-          "value": 4.88,
-          "count": 8
+          "value": 4.82,
+          "count": 325
         },
         "price": {
-          "amount": 1601,
-          "currency": "$",
-          "display": "$1,601",
-          "original": "$1,780",
-          "qualifier": "for 4 nights",
-          "label": "$1,601 for 4 nights",
+          "amount": 61,
+          "currency": "€",
+          "display": "€61",
+          "original": "€105",
+          "qualifier": "total",
+          "label": "€61 total",
           "secondary": null
         },
         "room_info": [
-          null
+          "Business host"
         ],
         "coordinate": {
-          "latitude": 48.8421,
-          "longitude": 2.3353
+          "latitude": 41.8888,
+          "longitude": 12.4954
         },
         "images": [
-          null
-        ],
-        "details": {
-          "description": "Experience ancient Rome from an unbeatable location.",
-          "images": [
-            null
-          ],
-          "occupancy": 2
-        }
+          "https://a0.muscache.com/im/pictures/60fa9dcc-1697-47ba-be52-f3fde6617851.jpg"
+        ]
       }
-    ]
+    ],
+    "pagination": {
+      "count": 18,
+      "has_more": true,
+      "next_cursor": "WzEsIjhmYjc2OGM5IixudWxsLDAseyJwYWdlIjoyfV0"
+    },
+    "fetched_at": "2026-11-27T09:43:13.745Z",
+    "age": 0
   },
-  "cached": false,
-  "source": "airbnb:combo",
+  "cached": null,
+  "source": null,
   "pagination": {
-    "total": 18,
-    "limit": 50,
-    "offset": 0,
-    "count": 18,
-    "has_more": true,
+    "total": null,
+    "limit": null,
+    "offset": null,
+    "count": null,
+    "has_more": null,
     "next_cursor": null
   },
   "fetched_at": null,
@@ -274,16 +275,15 @@ Parameters:
 
 ### `GET /listing/{id}`
 
-Fetch a single Airbnb listing by id: name, description, images, coordinates, address, rating and occupancy.
+One Airbnb listing (room) by id: name, description, photo URLs, coordinates, address, rating and guest occupancy.
 
-Each successful request uses 10 credits.
+Each successful request uses 5 credits.
 
 Methods: `listing_by_id` (Python, Ruby) · `listingById` (JavaScript/TypeScript, PHP, Java) · `ListingById` (Go) · `ListingByIdAsync` (C#)
 
 Parameters:
 
-- `id` (string, required, in the path): Airbnb listing (room) id. Example: `36874457`.
-- `refresh` (boolean, optional): Bypass and repopulate the cache. Example: `false`.
+- `id` (string, required, in the path): Airbnb listing (room) id, the number in https://www.airbnb.com/rooms/<id>. Example: `36874457`.
 - `undefined` (string, optional)
 
 <details>
@@ -292,16 +292,16 @@ Parameters:
 ```json
 {
   "data": {
-    "id": "1703490465372485847",
-    "url": "https://www.airbnb.com/rooms/1703490465372485847",
-    "name": "Beautiful 4-person apartment - 6th arrondissement",
-    "description": "Welcome to this superb 45 m2 2-room apartment refurbished by an architect.",
+    "id": "36874457",
+    "url": "https://www.airbnb.com/rooms/36874457",
+    "name": "a room with a postcard view",
+    "description": "In the heart of the trendy Marais district,an attic ,18th century little room with a great view.Very good place to spend a night and have a rest after a sightseeing.",
     "images": [
-      null
+      "https://a0.muscache.com/im/pictures/ad516954-79e3-4b4d-affe-0dfb669db2f5.jpg"
     ],
     "coordinate": {
-      "latitude": 48.8421,
-      "longitude": 2.3353
+      "latitude": 48.8577,
+      "longitude": 2.35649
     },
     "address": {
       "locality": "Paris",
@@ -309,13 +309,15 @@ Parameters:
       "country": null
     },
     "rating": {
-      "value": 4.88,
-      "count": 8
+      "value": 4.77,
+      "count": 233
     },
-    "occupancy": 2
+    "occupancy": 1,
+    "fetched_at": "2026-11-27T09:43:11.784Z",
+    "age": 0
   },
-  "cached": false,
-  "source": "https://www.airbnb.com/rooms/1703490465372485847",
+  "cached": null,
+  "source": null,
   "fetched_at": null,
   "age": null
 }
@@ -325,31 +327,30 @@ Parameters:
 
 ### `GET /search`
 
-Search Airbnb stays by location and dates; returns listings with name, price, rating, room facts, coordinates and images. Paginated (?page, ?limit/?offset).
+Airbnb stays for a destination, one result page (18 listings) at a time in Airbnb's own order: name, title, subtitle, rating, price as shown (total for the stay when dates are given), room facts, coordinates and photos. Also returns page_count and has_more for walking the pages.
 
-Each successful request uses 10 credits.
+Each successful request uses 5 credits.
 
 Methods: `search` (Python, JavaScript/TypeScript, PHP, Ruby, Java) · `Search` (Go) · `SearchAsync` (C#)
 
 Parameters:
 
-- `location` (string, required): Destination to search (city, neighborhood, address). Alias: q. Example: `Paris`.
-- `checkin` (string, optional): Check-in date YYYY-MM-DD. Example: `2026-12-26`.
-- `checkout` (string, optional): Check-out date YYYY-MM-DD. Example: `2026-12-30`.
-- `adults` (integer, optional): Number of adults. Example: `2`.
-- `children` (integer, optional): Number of children. Example: `0`.
-- `infants` (integer, optional): Number of infants. Example: `0`.
-- `pets` (integer, optional): Number of pets. Example: `0`.
-- `price_min` (integer, optional): Minimum nightly price filter. Example: `50`.
-- `price_max` (integer, optional): Maximum nightly price filter. Example: `300`.
-- `room_type` (string, optional): Room type filter. One of: `entire_home`, `private_room`, `shared_room`, `hotel_room`. Example: `entire_home`.
-- `min_bedrooms` (integer, optional): Minimum bedrooms. Example: `1`.
-- `min_beds` (integer, optional): Minimum beds. Example: `1`.
-- `min_bathrooms` (integer, optional): Minimum bathrooms. Example: `1`.
-- `page` (integer, optional): Source result page (18 listings per page). Example: `1`.
-- `limit` (integer, optional): Max listings returned from the fetched page. Example: `50`.
-- `offset` (integer, optional): Offset within the fetched page. Example: `0`.
-- `refresh` (boolean, optional): Bypass and repopulate the cache. Example: `false`.
+- `location` (string, optional): destination to search (city, neighborhood, address), e.g. "Paris". Example: `Paris`.
+- `checkin` (string, optional): check-in date YYYY-MM-DD.
+- `checkout` (string, optional): check-out date YYYY-MM-DD.
+- `adults` (string, optional): number of adults.
+- `children` (string, optional): number of children.
+- `infants` (string, optional): number of infants.
+- `pets` (string, optional): number of pets.
+- `price_min` (string, optional): minimum nightly price.
+- `price_max` (string, optional): maximum nightly price.
+- `room_type` (string, optional): entire_home, private_room, shared_room or hotel_room.
+- `min_bedrooms` (string, optional): minimum bedrooms.
+- `min_beds` (string, optional): minimum beds.
+- `min_bathrooms` (string, optional): minimum bathrooms.
+- `page` (integer, optional): result page, 1-based (18 listings per page). Example: `1`.
+- `limit` (integer, optional): Rows in one page, 1 to 200 (default 50).
+- `offset` (integer, optional): Rows to skip before the page starts (default 0).
 - `undefined` (string, optional)
 - `undefined` (string, optional)
 - `undefined` (string, optional)
@@ -366,45 +367,52 @@ Parameters:
     "has_more": true,
     "listings": [
       {
-        "id": "1703490465372485847",
-        "url": "https://www.airbnb.com/rooms/1703490465372485847",
-        "name": "Beautiful 4-person apartment - 6th arrondissement/Jardin du Luxembourg",
-        "title": "Apartment in 6th Arrondissement",
-        "subtitle": "Architect-renovated with two balconies",
+        "id": "1049191757120097973",
+        "url": "https://www.airbnb.com/rooms/1049191757120097973",
+        "name": "Tiny Attic near Notre Dame, access after 22:00",
+        "title": "Room in Paris",
+        "subtitle": "Tiny Attic near Notre Dame, access after 22:00",
         "rating": {
-          "value": 4.88,
-          "count": 8
+          "value": 4.75,
+          "count": 237
         },
         "price": {
-          "amount": 1601,
-          "currency": "$",
-          "display": "$1,601",
-          "original": "$1,780",
-          "qualifier": "for 4 nights",
-          "label": "$1,601 for 4 nights",
+          "amount": 28,
+          "currency": "€",
+          "display": "€28",
+          "original": "€42",
+          "qualifier": "total",
+          "label": "€28 total",
           "secondary": null
         },
         "room_info": [
-          null
+          "Individual host"
         ],
         "coordinate": {
-          "latitude": 48.8421,
-          "longitude": 2.3353
+          "latitude": 48.85168361969195,
+          "longitude": 2.3449184636806324
         },
         "images": [
-          null
+          "https://a0.muscache.com/im/pictures/hosting/Hosting-1049191757120097973/original/3f3755c6-a578-4a27-9d2f-19f5d49840c3.jpeg"
         ]
       }
-    ]
+    ],
+    "pagination": {
+      "count": 18,
+      "has_more": true,
+      "next_cursor": "WzEsIjhhZjEzOWI3IixudWxsLDAseyJwYWdlIjoyfV0"
+    },
+    "fetched_at": "2026-11-27T09:43:12.887Z",
+    "age": 0
   },
-  "cached": false,
-  "source": "https://www.airbnb.com/s/Paris/homes?adults=2",
+  "cached": null,
+  "source": null,
   "pagination": {
-    "total": 18,
-    "limit": 50,
-    "offset": 0,
-    "count": 18,
-    "has_more": true,
+    "total": null,
+    "limit": null,
+    "offset": null,
+    "count": null,
+    "has_more": null,
     "next_cursor": null
   },
   "fetched_at": null,
@@ -421,7 +429,7 @@ Parameters:
 - [maviapi MCP server](https://maviapi.com/docs#mcp): the same API as tools for Claude, Cursor and other AI agents.
 - [All maviapi APIs](https://maviapi.com/apis?utm_source=github&utm_medium=readme&utm_campaign=sdk-airbnb). Need a website that is not there? [Ask for it](https://maviapi.com/?utm_source=github&utm_medium=readme&utm_campaign=sdk-airbnb) and get an API for it.
 
-Other unofficial SDKs: [Booking.com](https://github.com/maviapi-sdks/booking-unofficial-sdk) · [GetYourGuide](https://github.com/maviapi-sdks/getyourguide-unofficial-sdk) · [Google Search](https://github.com/maviapi-sdks/google-search-unofficial-sdk) · [Kiwi.com](https://github.com/maviapi-sdks/kiwi-unofficial-sdk) · [MarineTraffic](https://github.com/maviapi-sdks/marinetraffic-unofficial-sdk) · [Speedtest](https://github.com/maviapi-sdks/speedtest-unofficial-sdk) · [Trainline](https://github.com/maviapi-sdks/trainline-unofficial-sdk) · [Trendyol](https://github.com/maviapi-sdks/trendyol-unofficial-sdk) · [Tripadvisor](https://github.com/maviapi-sdks/tripadvisor-unofficial-sdk) · [Yemeksepeti](https://github.com/maviapi-sdks/yemeksepeti-unofficial-sdk)
+Other unofficial SDKs: [Booking.com](https://github.com/maviapi-sdks/booking-unofficial-sdk) · [FlightList](https://github.com/maviapi-sdks/flightlist-unofficial-sdk) · [GetYourGuide](https://github.com/maviapi-sdks/getyourguide-unofficial-sdk) · [Google Search](https://github.com/maviapi-sdks/google-search-unofficial-sdk) · [Kiwi.com](https://github.com/maviapi-sdks/kiwi-unofficial-sdk) · [MarineTraffic](https://github.com/maviapi-sdks/marinetraffic-unofficial-sdk) · [Speedtest](https://github.com/maviapi-sdks/speedtest-unofficial-sdk) · [Trainline](https://github.com/maviapi-sdks/trainline-unofficial-sdk) · [Trendyol](https://github.com/maviapi-sdks/trendyol-unofficial-sdk) · [Tripadvisor](https://github.com/maviapi-sdks/tripadvisor-unofficial-sdk) · [Yemeksepeti](https://github.com/maviapi-sdks/yemeksepeti-unofficial-sdk)
 
 ## License
 

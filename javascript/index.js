@@ -29,31 +29,37 @@ export class AirbnbClient {
   }
 
   /**
-   * One-call stay discovery: search a location and optionally enrich the top results
-   * with full listing details. Chains search -> listing server-side.
+   * Airbnb stays for a destination, one result page (18 listings) in Airbnb's own order,
+   * like /search, and when details=true the first `top` listings also carry `details`
+   * with their full description, all photos and guest occupancy (the other rows then
+   * carry details: null).
+   *
+   * Each successful request uses 5 credits.
    */
-  explore(params) {
-    return this.request("/explore", params, ["location"]);
+  explore(params = {}) {
+    return this.request("/explore", params, []);
   }
 
   /**
-   * Fetch a single Airbnb listing by id: name, description, images, coordinates,
-   * address, rating and occupancy.
+   * One Airbnb listing (room) by id: name, description, photo URLs, coordinates,
+   * address, rating and guest occupancy.
    *
-   * Each successful request uses 10 credits.
+   * Each successful request uses 5 credits.
    */
   listingById(params) {
     return this.request("/listing/{id}", params, ["id"]);
   }
 
   /**
-   * Search Airbnb stays by location and dates; returns listings with name, price,
-   * rating, room facts, coordinates and images. Paginated (?page, ?limit/?offset).
+   * Airbnb stays for a destination, one result page (18 listings) at a time in Airbnb's
+   * own order: name, title, subtitle, rating, price as shown (total for the stay when
+   * dates are given), room facts, coordinates and photos. Also returns page_count and
+   * has_more for walking the pages.
    *
-   * Each successful request uses 10 credits.
+   * Each successful request uses 5 credits.
    */
-  search(params) {
-    return this.request("/search", params, ["location"]);
+  search(params = {}) {
+    return this.request("/search", params, []);
   }
 
   /** GET one endpoint path. Parameters named in the path go there, the rest in the query. */
