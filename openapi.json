@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Airbnb API",
-    "version": "2026-11-27",
+    "version": "2026-11-28",
     "description": "Search Airbnb short-term rental listings by location and dates, and fetch listing details — clean JSON from Airbnb's server-rendered search and listing pages.\n\nEvery request needs an API key in the `Authorization: Bearer <key>` header. Create one at https://maviapi.com/dashboard/keys. A successful request uses one credit, unless its operation says more (`x-credits`). That price covers 200 rows (or the operation's `x-credits-rows`); a request that returns more pays it again for each further page of that many rows. The `x-maviapi-credits` response header says what a request cost. A query param an operation does not take is ignored and named in the `x-maviapi-unknown-params` response header; send the `x-maviapi-strict: 1` request header to have such a request refused with a free `400 unknown_param` instead.\n\nEndpoint reference with live examples: https://maviapi.com/apis/airbnb",
     "termsOfService": "https://maviapi.com/terms"
   },
@@ -1421,6 +1421,638 @@
           },
           "410": {
             "$ref": "#/components/responses/CursorExpired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamFailed"
+          }
+        }
+      }
+    },
+    "/search-map": {
+      "get": {
+        "operationId": "searchMap",
+        "summary": "Search Map",
+        "description": "Airbnb stays whose pins fall inside a map box, as the site's \"search as I move the map\" shows them, one page of up to 18 listings in Airbnb's own order. Each listing has id, name, title, subtitle, rating {value, count}, room_info, images, coordinate {latitude, longitude}, price_total (whole stay as Airbnb shows it, fees and taxes included where the site includes them), price_nightly (nightly rate before fees and taxes), currency, property_type (e.g. \"Entire rental unit\"), location_is_approximate (true when the pin is not the exact address), stay {checkin, checkout} the dates the price is for, and url (listing link carrying the dates and guests). Without checkin/checkout Airbnb prices each listing for its own suggested short stay, given in `stay`. Also returns page, page_count and has_more.\n\nEach successful request uses 5 credits.",
+        "x-credits": 5,
+        "parameters": [
+          {
+            "name": "ne_lat",
+            "in": "query",
+            "required": false,
+            "description": "latitude of the north-east corner of the box (decimal degrees)",
+            "schema": {
+              "type": "number",
+              "default": 48.87
+            },
+            "example": 48.87
+          },
+          {
+            "name": "ne_lng",
+            "in": "query",
+            "required": false,
+            "description": "longitude of the north-east corner of the box",
+            "schema": {
+              "type": "number",
+              "default": 2.37
+            },
+            "example": 2.37
+          },
+          {
+            "name": "sw_lat",
+            "in": "query",
+            "required": false,
+            "description": "latitude of the south-west corner of the box",
+            "schema": {
+              "type": "number",
+              "default": 48.85
+            },
+            "example": 48.85
+          },
+          {
+            "name": "sw_lng",
+            "in": "query",
+            "required": false,
+            "description": "longitude of the south-west corner of the box",
+            "schema": {
+              "type": "number",
+              "default": 2.33
+            },
+            "example": 2.33
+          },
+          {
+            "name": "checkin",
+            "in": "query",
+            "required": false,
+            "description": "check-in date YYYY-MM-DD",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "checkout",
+            "in": "query",
+            "required": false,
+            "description": "check-out date YYYY-MM-DD",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "adults",
+            "in": "query",
+            "required": false,
+            "description": "number of adults",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "children",
+            "in": "query",
+            "required": false,
+            "description": "number of children",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "infants",
+            "in": "query",
+            "required": false,
+            "description": "number of infants",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "pets",
+            "in": "query",
+            "required": false,
+            "description": "number of pets",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "price_min",
+            "in": "query",
+            "required": false,
+            "description": "minimum nightly price, in `currency`",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "price_max",
+            "in": "query",
+            "required": false,
+            "description": "maximum nightly price, in `currency`",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "room_type",
+            "in": "query",
+            "required": false,
+            "description": "entire_home, private_room, shared_room or hotel_room",
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "entire_home",
+                    "private_room",
+                    "shared_room",
+                    "hotel_room"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "min_bedrooms",
+            "in": "query",
+            "required": false,
+            "description": "minimum bedrooms",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "min_beds",
+            "in": "query",
+            "required": false,
+            "description": "minimum beds",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "min_bathrooms",
+            "in": "query",
+            "required": false,
+            "description": "minimum bathrooms",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "description": "ISO currency code for prices, e.g. USD, EUR, GBP",
+            "schema": {
+              "type": "string",
+              "default": "USD"
+            },
+            "example": "USD"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "result page, 1-based (18 listings per page)",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "$ref": "#/components/parameters/MaxAge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data, as JSON.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests the key may make in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-unknown-params": {
+                "description": "Query params this endpoint does not take, comma separated; they were ignored. Send `x-maviapi-strict: 1` to get a free `400 unknown_param` instead.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Age": {
+                "description": "Seconds since the data was read from the site, as the body's `age`.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-fetched-at": {
+                "description": "When the data was read from the site (ISO 8601, UTC), as the body's `fetched_at`.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "bounds": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "ne_lat": {
+                              "type": [
+                                "number",
+                                "null"
+                              ],
+                              "example": 48.87
+                            },
+                            "ne_lng": {
+                              "type": [
+                                "number",
+                                "null"
+                              ],
+                              "example": 2.37
+                            },
+                            "sw_lat": {
+                              "type": [
+                                "number",
+                                "null"
+                              ],
+                              "example": 48.85
+                            },
+                            "sw_lng": {
+                              "type": [
+                                "number",
+                                "null"
+                              ],
+                              "example": 2.33
+                            }
+                          }
+                        },
+                        "page": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 1
+                        },
+                        "page_count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 15
+                        },
+                        "has_more": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ],
+                          "example": true
+                        },
+                        "listings": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "1608106044729305914"
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "https://www.airbnb.com/rooms/1608106044729305914?check_in=2026-12-01&check_out=2026-12-02"
+                              },
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "New Hotel Republique"
+                              },
+                              "title": {
+                                "type": "null",
+                                "example": null
+                              },
+                              "subtitle": {
+                                "type": "null",
+                                "example": null
+                              },
+                              "rating": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "value": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 4.53
+                                  },
+                                  "count": {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ],
+                                    "example": 64
+                                  }
+                                }
+                              },
+                              "room_info": {
+                                "type": [
+                                  "array",
+                                  "null"
+                                ],
+                                "items": {
+                                  "type": "string",
+                                  "example": "Pets allowed"
+                                }
+                              },
+                              "coordinate": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "latitude": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 48.8661
+                                  },
+                                  "longitude": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 2.3685
+                                  }
+                                }
+                              },
+                              "images": {
+                                "type": [
+                                  "array",
+                                  "null"
+                                ],
+                                "items": {
+                                  "type": "string",
+                                  "example": "https://a0.muscache.com/im/pictures/BnbProperty/BnbProperty-1648566480666575963/original/c247948c-2f45-4ae5-8295-e3d158945cb6.jpeg"
+                                }
+                              },
+                              "price_total": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "example": 177
+                              },
+                              "price_nightly": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "example": 152.25
+                              },
+                              "currency": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "USD"
+                              },
+                              "stay": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "checkin": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "2026-12-01"
+                                  },
+                                  "checkout": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "2026-12-02"
+                                  }
+                                }
+                              },
+                              "property_type": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "Room in hotel"
+                              },
+                              "location_is_approximate": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ],
+                                "example": false
+                              }
+                            }
+                          }
+                        },
+                        "pagination": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "count": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "example": 18
+                            },
+                            "has_more": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ],
+                              "example": true
+                            },
+                            "next_cursor": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "example": "WzEsIjhjOTA2ZGNmIixudWxsLDAseyJwYWdlIjoyfV0"
+                            }
+                          }
+                        },
+                        "fetched_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "2026-11-28T14:51:11.596Z"
+                        },
+                        "age": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 0
+                        }
+                      }
+                    },
+                    "cached": {
+                      "type": "boolean",
+                      "description": "Whether this answer was served from the stored copy."
+                    },
+                    "source": {
+                      "description": "Where the data was read from."
+                    },
+                    "fetched_at": {
+                      "$ref": "#/components/schemas/FetchedAt"
+                    },
+                    "age": {
+                      "$ref": "#/components/schemas/Age"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "cached",
+                    "source"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CreditLimitReached"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccountSuspended"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"

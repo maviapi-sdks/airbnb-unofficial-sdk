@@ -62,6 +62,24 @@ export class AirbnbClient {
     return this.request("/search", params, []);
   }
 
+  /**
+   * Airbnb stays whose pins fall inside a map box, as the site's "search as I move the
+   * map" shows them, one page of up to 18 listings in Airbnb's own order. Each listing
+   * has id, name, title, subtitle, rating {value, count}, room_info, images, coordinate
+   * {latitude, longitude}, price_total (whole stay as Airbnb shows it, fees and taxes
+   * included where the site includes them), price_nightly (nightly rate before fees and
+   * taxes), currency, property_type (e.g. "Entire rental unit"), location_is_approximate
+   * (true when the pin is not the exact address), stay {checkin, checkout} the dates the
+   * price is for, and url (listing link carrying the dates and guests). Without
+   * checkin/checkout Airbnb prices each listing for its own suggested short stay, given
+   * in `stay`. Also returns page, page_count and has_more.
+   *
+   * Each successful request uses 5 credits.
+   */
+  searchMap(params = {}) {
+    return this.request("/search-map", params, []);
+  }
+
   /** GET one endpoint path. Parameters named in the path go there, the rest in the query. */
   async request(path, params = {}, required = []) {
     for (const name of required) {

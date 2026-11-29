@@ -2,7 +2,7 @@
 
 Unofficial **Airbnb API** client for Python, JavaScript/TypeScript, Go, PHP, Ruby, Java and C#. Search Airbnb short-term rental listings by location and dates, and fetch listing details — clean JSON from Airbnb's server-rendered search and listing pages.
 
-- **3 endpoints**, each returning JSON, with one method per endpoint in every language.
+- **4 endpoints**, each returning JSON, with one method per endpoint in every language.
 - **Works with no setup.** With no key, a client uses a shared demo key (30 requests a minute and 300 a day per network).
 - **Your own key lifts the limit.** [Create a free key](https://maviapi.com/sign-up?utm_source=github&utm_medium=readme&utm_campaign=sdk-airbnb): a 7-day trial with 5,000 credits, no card.
 - **Kept working.** The API is hosted by [maviapi](https://maviapi.com/apis/airbnb?utm_source=github&utm_medium=readme&utm_campaign=sdk-airbnb), which monitors it and repairs it when the website changes.
@@ -155,6 +155,7 @@ Console.WriteLine(result);
 | [`GET /explore`](#get-explore) | Airbnb stays for a destination, one result page (18 listings) in Airbnb's own order, like /search, and when details=true the first `top` listings also carry `details` with their full description, all photos and guest occupancy (the other rows then carry details: null). | 5 |
 | [`GET /listing/{id}`](#get-listingid) | One Airbnb listing (room) by id: name, description, photo URLs, coordinates, address, rating and guest occupancy. | 5 |
 | [`GET /search`](#get-search) | Airbnb stays for a destination, one result page (18 listings) at a time in Airbnb's own order: name, title, subtitle, rating, price as shown (total for the stay when dates are given), room facts, coordinates and photos. | 5 |
+| [`GET /search-map`](#get-search-map) | Airbnb stays whose pins fall inside a map box, as the site's "search as I move the map" shows them, one page of up to 18 listings in Airbnb's own order. | 5 |
 
 Try each one in the browser on the [Airbnb API page](https://maviapi.com/apis/airbnb?utm_source=github&utm_medium=readme&utm_campaign=sdk-airbnb).
 
@@ -178,7 +179,7 @@ A request the API answers with an error status raises an `ApiError` (in Go, retu
 
 ## Endpoint reference
 
-Base URL: `https://api.maviapi.com/v1/sites/airbnb`. API version 2026-11-27. The same contract is in [`openapi.json`](openapi.json).
+Base URL: `https://api.maviapi.com/v1/sites/airbnb`. API version 2026-11-28. The same contract is in [`openapi.json`](openapi.json).
 
 ### `GET /explore`
 
@@ -422,6 +423,100 @@ Parameters:
 
 </details>
 
+### `GET /search-map`
+
+Airbnb stays whose pins fall inside a map box, as the site's "search as I move the map" shows them, one page of up to 18 listings in Airbnb's own order. Each listing has id, name, title, subtitle, rating {value, count}, room_info, images, coordinate {latitude, longitude}, price_total (whole stay as Airbnb shows it, fees and taxes included where the site includes them), price_nightly (nightly rate before fees and taxes), currency, property_type (e.g. "Entire rental unit"), location_is_approximate (true when the pin is not the exact address), stay {checkin, checkout} the dates the price is for, and url (listing link carrying the dates and guests). Without checkin/checkout Airbnb prices each listing for its own suggested short stay, given in `stay`. Also returns page, page_count and has_more.
+
+Each successful request uses 5 credits.
+
+Methods: `search_map` (Python, Ruby) · `searchMap` (JavaScript/TypeScript, PHP, Java) · `SearchMap` (Go) · `SearchMapAsync` (C#)
+
+Parameters:
+
+- `ne_lat` (number, optional): latitude of the north-east corner of the box (decimal degrees). Example: `48.87`.
+- `ne_lng` (number, optional): longitude of the north-east corner of the box. Example: `2.37`.
+- `sw_lat` (number, optional): latitude of the south-west corner of the box. Example: `48.85`.
+- `sw_lng` (number, optional): longitude of the south-west corner of the box. Example: `2.33`.
+- `checkin` (string, optional): check-in date YYYY-MM-DD.
+- `checkout` (string, optional): check-out date YYYY-MM-DD.
+- `adults` (string, optional): number of adults.
+- `children` (string, optional): number of children.
+- `infants` (string, optional): number of infants.
+- `pets` (string, optional): number of pets.
+- `price_min` (string, optional): minimum nightly price, in `currency`.
+- `price_max` (string, optional): maximum nightly price, in `currency`.
+- `room_type` (string, optional): entire_home, private_room, shared_room or hotel_room.
+- `min_bedrooms` (string, optional): minimum bedrooms.
+- `min_beds` (string, optional): minimum beds.
+- `min_bathrooms` (string, optional): minimum bathrooms.
+- `currency` (string, optional): ISO currency code for prices, e.g. USD, EUR, GBP. Example: `USD`.
+- `page` (integer, optional): result page, 1-based (18 listings per page). Example: `1`.
+- `undefined` (string, optional)
+
+<details>
+<summary>Example response</summary>
+
+```json
+{
+  "data": {
+    "bounds": {
+      "ne_lat": 48.87,
+      "ne_lng": 2.37,
+      "sw_lat": 48.85,
+      "sw_lng": 2.33
+    },
+    "page": 1,
+    "page_count": 15,
+    "has_more": true,
+    "listings": [
+      {
+        "id": "1608106044729305914",
+        "url": "https://www.airbnb.com/rooms/1608106044729305914?check_in=2026-12-01&check_out=2026-12-02",
+        "name": "New Hotel Republique",
+        "title": null,
+        "subtitle": null,
+        "rating": {
+          "value": 4.53,
+          "count": 64
+        },
+        "room_info": [
+          "Pets allowed"
+        ],
+        "coordinate": {
+          "latitude": 48.8661,
+          "longitude": 2.3685
+        },
+        "images": [
+          "https://a0.muscache.com/im/pictures/BnbProperty/BnbProperty-1648566480666575963/original/c247948c-2f45-4ae5-8295-e3d158945cb6.jpeg"
+        ],
+        "price_total": 177,
+        "price_nightly": 152.25,
+        "currency": "USD",
+        "stay": {
+          "checkin": "2026-12-01",
+          "checkout": "2026-12-02"
+        },
+        "property_type": "Room in hotel",
+        "location_is_approximate": false
+      }
+    ],
+    "pagination": {
+      "count": 18,
+      "has_more": true,
+      "next_cursor": "WzEsIjhjOTA2ZGNmIixudWxsLDAseyJwYWdlIjoyfV0"
+    },
+    "fetched_at": "2026-11-28T14:51:11.596Z",
+    "age": 0
+  },
+  "cached": null,
+  "source": null,
+  "fetched_at": null,
+  "age": null
+}
+```
+
+</details>
+
 ## More
 
 - [Airbnb API page](https://maviapi.com/apis/airbnb?utm_source=github&utm_medium=readme&utm_campaign=sdk-airbnb): live examples and the changelog.
@@ -429,7 +524,7 @@ Parameters:
 - [maviapi MCP server](https://maviapi.com/docs#mcp): the same API as tools for Claude, Cursor and other AI agents.
 - [All maviapi APIs](https://maviapi.com/apis?utm_source=github&utm_medium=readme&utm_campaign=sdk-airbnb). Need a website that is not there? [Ask for it](https://maviapi.com/?utm_source=github&utm_medium=readme&utm_campaign=sdk-airbnb) and get an API for it.
 
-Other unofficial SDKs: [Booking.com](https://github.com/maviapi-sdks/booking-unofficial-sdk) · [FlightList](https://github.com/maviapi-sdks/flightlist-unofficial-sdk) · [GetYourGuide](https://github.com/maviapi-sdks/getyourguide-unofficial-sdk) · [Google Search](https://github.com/maviapi-sdks/google-search-unofficial-sdk) · [Kiwi.com](https://github.com/maviapi-sdks/kiwi-unofficial-sdk) · [Madrid Cultural Agenda](https://github.com/maviapi-sdks/madrid-cultural-agenda-unofficial-sdk) · [MarineTraffic](https://github.com/maviapi-sdks/marinetraffic-unofficial-sdk) · [Speedtest](https://github.com/maviapi-sdks/speedtest-unofficial-sdk) · [Trainline](https://github.com/maviapi-sdks/trainline-unofficial-sdk) · [Trendyol](https://github.com/maviapi-sdks/trendyol-unofficial-sdk) · [Tripadvisor](https://github.com/maviapi-sdks/tripadvisor-unofficial-sdk) · [Yemeksepeti](https://github.com/maviapi-sdks/yemeksepeti-unofficial-sdk)
+Other unofficial SDKs: [Booking.com](https://github.com/maviapi-sdks/booking-unofficial-sdk) · [Brave Search](https://github.com/maviapi-sdks/search-brave-unofficial-sdk) · [FlightList](https://github.com/maviapi-sdks/flightlist-unofficial-sdk) · [GetYourGuide](https://github.com/maviapi-sdks/getyourguide-unofficial-sdk) · [Google Search](https://github.com/maviapi-sdks/google-search-unofficial-sdk) · [Kiwi.com](https://github.com/maviapi-sdks/kiwi-unofficial-sdk) · [Madrid Cultural Agenda](https://github.com/maviapi-sdks/madrid-cultural-agenda-unofficial-sdk) · [MarineTraffic](https://github.com/maviapi-sdks/marinetraffic-unofficial-sdk) · [Speedtest](https://github.com/maviapi-sdks/speedtest-unofficial-sdk) · [Trainline](https://github.com/maviapi-sdks/trainline-unofficial-sdk) · [Trendyol](https://github.com/maviapi-sdks/trendyol-unofficial-sdk) · [Tripadvisor](https://github.com/maviapi-sdks/tripadvisor-unofficial-sdk) · [Yemeksepeti](https://github.com/maviapi-sdks/yemeksepeti-unofficial-sdk)
 
 ## License
 

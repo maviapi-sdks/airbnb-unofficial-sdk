@@ -126,6 +126,44 @@ class AirbnbClient:
         """
         return self._get("/search", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "infants": infants, "pets": pets, "price_min": price_min, "price_max": price_max, "room_type": room_type, "min_bedrooms": min_bedrooms, "min_beds": min_beds, "min_bathrooms": min_bathrooms, "page": page, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
 
+    def search_map(self, *, ne_lat: Optional[float] = None, ne_lng: Optional[float] = None, sw_lat: Optional[float] = None, sw_lng: Optional[float] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[str] = None, children: Optional[str] = None, infants: Optional[str] = None, pets: Optional[str] = None, price_min: Optional[str] = None, price_max: Optional[str] = None, room_type: Optional[str] = None, min_bedrooms: Optional[str] = None, min_beds: Optional[str] = None, min_bathrooms: Optional[str] = None, currency: Optional[str] = None, page: Optional[int] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+        """
+        Airbnb stays whose pins fall inside a map box, as the site's "search as I move the
+        map" shows them, one page of up to 18 listings in Airbnb's own order. Each listing
+        has id, name, title, subtitle, rating {value, count}, room_info, images, coordinate
+        {latitude, longitude}, price_total (whole stay as Airbnb shows it, fees and taxes
+        included where the site includes them), price_nightly (nightly rate before fees and
+        taxes), currency, property_type (e.g. "Entire rental unit"), location_is_approximate
+        (true when the pin is not the exact address), stay {checkin, checkout} the dates the
+        price is for, and url (listing link carrying the dates and guests). Without
+        checkin/checkout Airbnb prices each listing for its own suggested short stay, given
+        in `stay`. Also returns page, page_count and has_more.
+
+        Each successful request uses 5 credits.
+
+        Parameters:
+          ne_lat (number): latitude of the north-east corner of the box (decimal degrees)
+          ne_lng (number): longitude of the north-east corner of the box
+          sw_lat (number): latitude of the south-west corner of the box
+          sw_lng (number): longitude of the south-west corner of the box
+          checkin (string): check-in date YYYY-MM-DD
+          checkout (string): check-out date YYYY-MM-DD
+          adults (string): number of adults
+          children (string): number of children
+          infants (string): number of infants
+          pets (string): number of pets
+          price_min (string): minimum nightly price, in `currency`
+          price_max (string): maximum nightly price, in `currency`
+          room_type (string): entire_home, private_room, shared_room or hotel_room
+          min_bedrooms (string): minimum bedrooms
+          min_beds (string): minimum beds
+          min_bathrooms (string): minimum bathrooms
+          currency (string): ISO currency code for prices, e.g. USD, EUR, GBP
+          page (integer): result page, 1-based (18 listings per page)
+          undefined (string)
+        """
+        return self._get("/search-map", {"ne_lat": ne_lat, "ne_lng": ne_lng, "sw_lat": sw_lat, "sw_lng": sw_lng, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "infants": infants, "pets": pets, "price_min": price_min, "price_max": price_max, "room_type": room_type, "min_bedrooms": min_bedrooms, "min_beds": min_beds, "min_bathrooms": min_bathrooms, "currency": currency, "page": page, undefined: undefined})
+
     def _get(self, path: str, params: Dict[str, Any]) -> Dict[str, Any]:
         query = {}
         for name, value in params.items():
