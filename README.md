@@ -152,10 +152,10 @@ Console.WriteLine(result);
 
 | Endpoint | What it returns | Credits per call |
 |---|---|---|
-| [`GET /explore`](#get-explore) | Airbnb stays for a destination, one result page (18 listings) in Airbnb's own order, like /search, and when details=true the first `top` listings also carry `details` with their full description, all photos and guest occupancy (the other rows then carry details: null). | 5 |
+| [`GET /explore`](#get-explore) | Airbnb stays for a destination, one page (18 listings), with the top listings optionally carrying full details. | 5 |
 | [`GET /listing/{id}`](#get-listingid) | One Airbnb listing (room) by id: name, description, photo URLs, coordinates, address, rating and guest occupancy. | 5 |
-| [`GET /search`](#get-search) | Airbnb stays for a destination, one result page (18 listings) at a time in Airbnb's own order: name, title, subtitle, rating, price as shown (total for the stay when dates are given), room facts, coordinates and photos. | 5 |
-| [`GET /search-map`](#get-search-map) | Airbnb stays whose pins fall inside a map box, as the site's "search as I move the map" shows them, one page of up to 18 listings in Airbnb's own order. | 5 |
+| [`GET /search`](#get-search) | Airbnb stays for a destination, one result page (18 listings) at a time, in Airbnb's own order. | 5 |
+| [`GET /search-map`](#get-search-map) | Airbnb stays inside a map box, as "search as I move the map" shows them, one page of up to 18 listings in Airbnb's order. | 5 |
 
 Try each one in the browser on the [Airbnb API page](https://maviapi.com/apis/airbnb?utm_source=github&utm_medium=readme&utm_campaign=sdk-airbnb).
 
@@ -179,11 +179,13 @@ A request the API answers with an error status raises an `ApiError` (in Go, retu
 
 ## Endpoint reference
 
-Base URL: `https://api.maviapi.com/v1/sites/airbnb`. API version 2026-11-28. The same contract is in [`openapi.json`](openapi.json).
+Base URL: `https://api.maviapi.com/v1/sites/airbnb`. API version 2026-12-02. The same contract is in [`openapi.json`](openapi.json).
 
 ### `GET /explore`
 
-Airbnb stays for a destination, one result page (18 listings) in Airbnb's own order, like /search, and when details=true the first `top` listings also carry `details` with their full description, all photos and guest occupancy (the other rows then carry details: null).
+Airbnb stays for a destination, one page (18 listings), with the top listings optionally carrying full details.
+
+Same results as /search. With details=true the first top listings carry details (full description, all photos, guest occupancy) and the other rows carry details: null.
 
 Each successful request uses 5 credits.
 
@@ -328,7 +330,9 @@ Parameters:
 
 ### `GET /search`
 
-Airbnb stays for a destination, one result page (18 listings) at a time in Airbnb's own order: name, title, subtitle, rating, price as shown (total for the stay when dates are given), room facts, coordinates and photos. Also returns page_count and has_more for walking the pages.
+Airbnb stays for a destination, one result page (18 listings) at a time, in Airbnb's own order.
+
+Price is as shown (total for the stay when dates are given). Returns page_count and has_more for walking the pages.
 
 Each successful request uses 5 credits.
 
@@ -425,7 +429,9 @@ Parameters:
 
 ### `GET /search-map`
 
-Airbnb stays whose pins fall inside a map box, as the site's "search as I move the map" shows them, one page of up to 18 listings in Airbnb's own order. Each listing has id, name, title, subtitle, rating {value, count}, room_info, images, coordinate {latitude, longitude}, price_total (whole stay as Airbnb shows it, fees and taxes included where the site includes them), price_nightly (nightly rate before fees and taxes), currency, property_type (e.g. "Entire rental unit"), location_is_approximate (true when the pin is not the exact address), stay {checkin, checkout} the dates the price is for, and url (listing link carrying the dates and guests). Without checkin/checkout Airbnb prices each listing for its own suggested short stay, given in `stay`. Also returns page, page_count and has_more.
+Airbnb stays inside a map box, as "search as I move the map" shows them, one page of up to 18 listings in Airbnb's order.
+
+Without checkin/checkout Airbnb prices each listing for its own suggested short stay, given in `stay`. price_total is the whole stay as Airbnb shows it and price_nightly is the rate before fees and taxes. location_is_approximate is true when the pin is not the exact address. Also returns page, page_count and has_more.
 
 Each successful request uses 5 credits.
 

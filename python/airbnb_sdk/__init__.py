@@ -51,10 +51,12 @@ class AirbnbClient:
 
     def explore(self, *, location: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[str] = None, price_min: Optional[str] = None, price_max: Optional[str] = None, room_type: Optional[str] = None, details: Optional[bool] = None, top: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
-        Airbnb stays for a destination, one result page (18 listings) in Airbnb's own order,
-        like /search, and when details=true the first `top` listings also carry `details`
-        with their full description, all photos and guest occupancy (the other rows then
-        carry details: null).
+        Airbnb stays for a destination, one page (18 listings), with the top listings
+        optionally carrying full details.
+
+        Same results as /search. With details=true the first top listings carry details
+        (full description, all photos, guest occupancy) and the other rows carry details:
+        null.
 
         Each successful request uses 5 credits.
 
@@ -95,9 +97,10 @@ class AirbnbClient:
 
     def search(self, *, location: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[str] = None, children: Optional[str] = None, infants: Optional[str] = None, pets: Optional[str] = None, price_min: Optional[str] = None, price_max: Optional[str] = None, room_type: Optional[str] = None, min_bedrooms: Optional[str] = None, min_beds: Optional[str] = None, min_bathrooms: Optional[str] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
-        Airbnb stays for a destination, one result page (18 listings) at a time in Airbnb's
-        own order: name, title, subtitle, rating, price as shown (total for the stay when
-        dates are given), room facts, coordinates and photos. Also returns page_count and
+        Airbnb stays for a destination, one result page (18 listings) at a time, in Airbnb's
+        own order.
+
+        Price is as shown (total for the stay when dates are given). Returns page_count and
         has_more for walking the pages.
 
         Each successful request uses 5 credits.
@@ -128,16 +131,13 @@ class AirbnbClient:
 
     def search_map(self, *, ne_lat: Optional[float] = None, ne_lng: Optional[float] = None, sw_lat: Optional[float] = None, sw_lng: Optional[float] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[str] = None, children: Optional[str] = None, infants: Optional[str] = None, pets: Optional[str] = None, price_min: Optional[str] = None, price_max: Optional[str] = None, room_type: Optional[str] = None, min_bedrooms: Optional[str] = None, min_beds: Optional[str] = None, min_bathrooms: Optional[str] = None, currency: Optional[str] = None, page: Optional[int] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
-        Airbnb stays whose pins fall inside a map box, as the site's "search as I move the
-        map" shows them, one page of up to 18 listings in Airbnb's own order. Each listing
-        has id, name, title, subtitle, rating {value, count}, room_info, images, coordinate
-        {latitude, longitude}, price_total (whole stay as Airbnb shows it, fees and taxes
-        included where the site includes them), price_nightly (nightly rate before fees and
-        taxes), currency, property_type (e.g. "Entire rental unit"), location_is_approximate
-        (true when the pin is not the exact address), stay {checkin, checkout} the dates the
-        price is for, and url (listing link carrying the dates and guests). Without
-        checkin/checkout Airbnb prices each listing for its own suggested short stay, given
-        in `stay`. Also returns page, page_count and has_more.
+        Airbnb stays inside a map box, as "search as I move the map" shows them, one page of
+        up to 18 listings in Airbnb's order.
+
+        Without checkin/checkout Airbnb prices each listing for its own suggested short
+        stay, given in `stay`. price_total is the whole stay as Airbnb shows it and
+        price_nightly is the rate before fees and taxes. location_is_approximate is true
+        when the pin is not the exact address. Also returns page, page_count and has_more.
 
         Each successful request uses 5 credits.
 
