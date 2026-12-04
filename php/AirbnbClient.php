@@ -62,15 +62,23 @@ class AirbnbClient
      *   $page (integer): result page, 1-based (18 listings per page)
      *   $limit (integer): Rows in one page, 1 to 200 (default 50)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function explore(?string $location = null, ?string $checkin = null, ?string $checkout = null, ?string $adults = null, ?string $price_min = null, ?string $price_max = null, ?string $room_type = null, ?bool $details = null, ?int $top = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function explore(?string $location = null, ?string $checkin = null, ?string $checkout = null, ?string $adults = null, ?string $price_min = null, ?string $price_max = null, ?string $room_type = null, ?bool $details = null, ?int $top = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/explore', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'details' => $details, 'top' => $top, 'page' => $page, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/explore', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'details' => $details, 'top' => $top, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -82,13 +90,15 @@ class AirbnbClient
      * Parameters:
      *   $id (string, required): Airbnb listing (room) id, the number in
      *     https://www.airbnb.com/rooms/<id>
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function listingById(string $id, ?string $undefined = null): array
+    public function listingById(string $id, ?int $max_age = null): array
     {
-        return $this->get('/listing/{id}', ['id' => $id, undefined => $undefined]);
+        return $this->get('/listing/{id}', ['id' => $id, 'max_age' => $max_age]);
     }
 
     /**
@@ -118,15 +128,23 @@ class AirbnbClient
      *   $page (integer): result page, 1-based (18 listings per page)
      *   $limit (integer): Rows in one page, 1 to 200 (default 50)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function search(?string $location = null, ?string $checkin = null, ?string $checkout = null, ?string $adults = null, ?string $children = null, ?string $infants = null, ?string $pets = null, ?string $price_min = null, ?string $price_max = null, ?string $room_type = null, ?string $min_bedrooms = null, ?string $min_beds = null, ?string $min_bathrooms = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function search(?string $location = null, ?string $checkin = null, ?string $checkout = null, ?string $adults = null, ?string $children = null, ?string $infants = null, ?string $pets = null, ?string $price_min = null, ?string $price_max = null, ?string $room_type = null, ?string $min_bedrooms = null, ?string $min_beds = null, ?string $min_bathrooms = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/search', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'infants' => $infants, 'pets' => $pets, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'min_bedrooms' => $min_bedrooms, 'min_beds' => $min_beds, 'min_bathrooms' => $min_bathrooms, 'page' => $page, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/search', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'infants' => $infants, 'pets' => $pets, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'min_bedrooms' => $min_bedrooms, 'min_beds' => $min_beds, 'min_bathrooms' => $min_bathrooms, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -159,13 +177,15 @@ class AirbnbClient
      *   $min_bathrooms (string): minimum bathrooms
      *   $currency (string): ISO currency code for prices, e.g. USD, EUR, GBP
      *   $page (integer): result page, 1-based (18 listings per page)
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function searchMap(?float $ne_lat = null, ?float $ne_lng = null, ?float $sw_lat = null, ?float $sw_lng = null, ?string $checkin = null, ?string $checkout = null, ?string $adults = null, ?string $children = null, ?string $infants = null, ?string $pets = null, ?string $price_min = null, ?string $price_max = null, ?string $room_type = null, ?string $min_bedrooms = null, ?string $min_beds = null, ?string $min_bathrooms = null, ?string $currency = null, ?int $page = null, ?string $undefined = null): array
+    public function searchMap(?float $ne_lat = null, ?float $ne_lng = null, ?float $sw_lat = null, ?float $sw_lng = null, ?string $checkin = null, ?string $checkout = null, ?string $adults = null, ?string $children = null, ?string $infants = null, ?string $pets = null, ?string $price_min = null, ?string $price_max = null, ?string $room_type = null, ?string $min_bedrooms = null, ?string $min_beds = null, ?string $min_bathrooms = null, ?string $currency = null, ?int $page = null, ?int $max_age = null): array
     {
-        return $this->get('/search-map', ['ne_lat' => $ne_lat, 'ne_lng' => $ne_lng, 'sw_lat' => $sw_lat, 'sw_lng' => $sw_lng, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'infants' => $infants, 'pets' => $pets, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'min_bedrooms' => $min_bedrooms, 'min_beds' => $min_beds, 'min_bathrooms' => $min_bathrooms, 'currency' => $currency, 'page' => $page, undefined => $undefined]);
+        return $this->get('/search-map', ['ne_lat' => $ne_lat, 'ne_lng' => $ne_lng, 'sw_lat' => $sw_lat, 'sw_lng' => $sw_lng, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'infants' => $infants, 'pets' => $pets, 'price_min' => $price_min, 'price_max' => $price_max, 'room_type' => $room_type, 'min_bedrooms' => $min_bedrooms, 'min_beds' => $min_beds, 'min_bathrooms' => $min_bathrooms, 'currency' => $currency, 'page' => $page, 'max_age' => $max_age]);
     }
 
     /**

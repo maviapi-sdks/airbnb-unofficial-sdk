@@ -49,7 +49,7 @@ class AirbnbClient:
         self.base_url = root.rstrip("/") + "/v1/sites/airbnb"
         self.timeout = timeout
 
-    def explore(self, *, location: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[str] = None, price_min: Optional[str] = None, price_max: Optional[str] = None, room_type: Optional[str] = None, details: Optional[bool] = None, top: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def explore(self, *, location: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[str] = None, price_min: Optional[str] = None, price_max: Optional[str] = None, room_type: Optional[str] = None, details: Optional[bool] = None, top: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Airbnb stays for a destination, one page (18 listings), with the top listings
         optionally carrying full details.
@@ -75,13 +75,21 @@ class AirbnbClient:
           page (integer): result page, 1-based (18 listings per page)
           limit (integer): Rows in one page, 1 to 200 (default 50)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/explore", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "price_min": price_min, "price_max": price_max, "room_type": room_type, "details": details, "top": top, "page": page, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/explore", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "price_min": price_min, "price_max": price_max, "room_type": room_type, "details": details, "top": top, "page": page, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def listing_by_id(self, *, id: str, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def listing_by_id(self, *, id: str, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         One Airbnb listing (room) by id: name, description, photo URLs, coordinates,
         address, rating and guest occupancy.
@@ -91,11 +99,13 @@ class AirbnbClient:
         Parameters:
           id (string, required): Airbnb listing (room) id, the number in
             https://www.airbnb.com/rooms/<id>
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/listing/{id}", {"id": id, undefined: undefined})
+        return self._get("/listing/{id}", {"id": id, "max_age": max_age})
 
-    def search(self, *, location: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[str] = None, children: Optional[str] = None, infants: Optional[str] = None, pets: Optional[str] = None, price_min: Optional[str] = None, price_max: Optional[str] = None, room_type: Optional[str] = None, min_bedrooms: Optional[str] = None, min_beds: Optional[str] = None, min_bathrooms: Optional[str] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def search(self, *, location: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[str] = None, children: Optional[str] = None, infants: Optional[str] = None, pets: Optional[str] = None, price_min: Optional[str] = None, price_max: Optional[str] = None, room_type: Optional[str] = None, min_bedrooms: Optional[str] = None, min_beds: Optional[str] = None, min_bathrooms: Optional[str] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Airbnb stays for a destination, one result page (18 listings) at a time, in Airbnb's
         own order.
@@ -123,13 +133,21 @@ class AirbnbClient:
           page (integer): result page, 1-based (18 listings per page)
           limit (integer): Rows in one page, 1 to 200 (default 50)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/search", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "infants": infants, "pets": pets, "price_min": price_min, "price_max": price_max, "room_type": room_type, "min_bedrooms": min_bedrooms, "min_beds": min_beds, "min_bathrooms": min_bathrooms, "page": page, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/search", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "infants": infants, "pets": pets, "price_min": price_min, "price_max": price_max, "room_type": room_type, "min_bedrooms": min_bedrooms, "min_beds": min_beds, "min_bathrooms": min_bathrooms, "page": page, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def search_map(self, *, ne_lat: Optional[float] = None, ne_lng: Optional[float] = None, sw_lat: Optional[float] = None, sw_lng: Optional[float] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[str] = None, children: Optional[str] = None, infants: Optional[str] = None, pets: Optional[str] = None, price_min: Optional[str] = None, price_max: Optional[str] = None, room_type: Optional[str] = None, min_bedrooms: Optional[str] = None, min_beds: Optional[str] = None, min_bathrooms: Optional[str] = None, currency: Optional[str] = None, page: Optional[int] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def search_map(self, *, ne_lat: Optional[float] = None, ne_lng: Optional[float] = None, sw_lat: Optional[float] = None, sw_lng: Optional[float] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[str] = None, children: Optional[str] = None, infants: Optional[str] = None, pets: Optional[str] = None, price_min: Optional[str] = None, price_max: Optional[str] = None, room_type: Optional[str] = None, min_bedrooms: Optional[str] = None, min_beds: Optional[str] = None, min_bathrooms: Optional[str] = None, currency: Optional[str] = None, page: Optional[int] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Airbnb stays inside a map box, as "search as I move the map" shows them, one page of
         up to 18 listings in Airbnb's order.
@@ -160,9 +178,11 @@ class AirbnbClient:
           min_bathrooms (string): minimum bathrooms
           currency (string): ISO currency code for prices, e.g. USD, EUR, GBP
           page (integer): result page, 1-based (18 listings per page)
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/search-map", {"ne_lat": ne_lat, "ne_lng": ne_lng, "sw_lat": sw_lat, "sw_lng": sw_lng, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "infants": infants, "pets": pets, "price_min": price_min, "price_max": price_max, "room_type": room_type, "min_bedrooms": min_bedrooms, "min_beds": min_beds, "min_bathrooms": min_bathrooms, "currency": currency, "page": page, undefined: undefined})
+        return self._get("/search-map", {"ne_lat": ne_lat, "ne_lng": ne_lng, "sw_lat": sw_lat, "sw_lng": sw_lng, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "infants": infants, "pets": pets, "price_min": price_min, "price_max": price_max, "room_type": room_type, "min_bedrooms": min_bedrooms, "min_beds": min_beds, "min_bathrooms": min_bathrooms, "currency": currency, "page": page, "max_age": max_age})
 
     def _get(self, path: str, params: Dict[str, Any]) -> Dict[str, Any]:
         query = {}
