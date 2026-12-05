@@ -70,6 +70,10 @@ public class AirbnbClient {
      *
      * Each successful request uses 5 credits.
      *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
+     *
      * Parameters:
      *   location (string): destination to search (city, neighborhood, address), e.g.
      *     "Rome"
@@ -94,8 +98,9 @@ public class AirbnbClient {
      *     for other params is 400 invalid_cursor; a copy that is gone is 410
      *     cursor_expired (start again without cursor)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String explore(Map<String, Object> params) {
         return get("/explore", params);
@@ -107,12 +112,17 @@ public class AirbnbClient {
      *
      * Each successful request uses 5 credits.
      *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
+     *
      * Parameters:
      *   id (string, required): Airbnb listing (room) id, the number in
      *     https://www.airbnb.com/rooms/<id>
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String listingById(Map<String, Object> params) {
         return get("/listing/{id}", params, "id");
@@ -126,6 +136,10 @@ public class AirbnbClient {
      * has_more for walking the pages.
      *
      * Each successful request uses 5 credits.
+     *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
      *
      * Parameters:
      *   location (string): destination to search (city, neighborhood, address), e.g.
@@ -154,8 +168,9 @@ public class AirbnbClient {
      *     for other params is 400 invalid_cursor; a copy that is gone is 410
      *     cursor_expired (start again without cursor)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String search(Map<String, Object> params) {
         return get("/search", params);
@@ -171,6 +186,10 @@ public class AirbnbClient {
      * when the pin is not the exact address. Also returns page, page_count and has_more.
      *
      * Each successful request uses 5 credits.
+     *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
      *
      * Parameters:
      *   ne_lat (number): latitude of the north-east corner of the box (decimal degrees)
@@ -192,8 +211,9 @@ public class AirbnbClient {
      *   currency (string): ISO currency code for prices, e.g. USD, EUR, GBP
      *   page (integer): result page, 1-based (18 listings per page)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String searchMap(Map<String, Object> params) {
         return get("/search-map", params);

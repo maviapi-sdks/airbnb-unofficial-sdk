@@ -37,6 +37,10 @@ export class AirbnbClient {
    * null.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   explore(params = {}) {
     return this.request("/explore", params, []);
@@ -47,6 +51,10 @@ export class AirbnbClient {
    * address, rating and guest occupancy.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   listingById(params) {
     return this.request("/listing/{id}", params, ["id"]);
@@ -60,6 +68,10 @@ export class AirbnbClient {
    * has_more for walking the pages.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   search(params = {}) {
     return this.request("/search", params, []);
@@ -75,6 +87,10 @@ export class AirbnbClient {
    * when the pin is not the exact address. Also returns page, page_count and has_more.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   searchMap(params = {}) {
     return this.request("/search-map", params, []);

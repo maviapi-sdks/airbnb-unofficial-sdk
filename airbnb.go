@@ -73,6 +73,10 @@ func New(apiKey string) *Client {
 //
 // Each successful request uses 5 credits.
 //
+// An answer is kept up to 6 hours and given again to the same request; `age` (or the
+// `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+// `max_age=0` to read the site now.
+//
 // Parameters:
 //
 //   - location (string): destination to search (city, neighborhood, address), e.g.
@@ -98,8 +102,9 @@ func New(apiKey string) *Client {
 //     for other params is 400 invalid_cursor; a copy that is gone is 410
 //     cursor_expired (start again without cursor)
 //   - max_age (integer): Serve a stored answer only when it was read at most this many
-//     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-//     other value is 400 invalid_max_age
+//     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+//     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+//     refresh=true. Any other value is 400 invalid_max_age
 func (c *Client) Explore(ctx context.Context, params Params) (json.RawMessage, error) {
 	return c.get(ctx, "/explore", params)
 }
@@ -109,13 +114,18 @@ func (c *Client) Explore(ctx context.Context, params Params) (json.RawMessage, e
 //
 // Each successful request uses 5 credits.
 //
+// An answer is kept up to 6 hours and given again to the same request; `age` (or the
+// `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+// `max_age=0` to read the site now.
+//
 // Parameters:
 //
 //   - id (string, required): Airbnb listing (room) id, the number in
 //     https://www.airbnb.com/rooms/<id>
 //   - max_age (integer): Serve a stored answer only when it was read at most this many
-//     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-//     other value is 400 invalid_max_age
+//     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+//     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+//     refresh=true. Any other value is 400 invalid_max_age
 func (c *Client) ListingById(ctx context.Context, params Params) (json.RawMessage, error) {
 	return c.get(ctx, "/listing/{id}", params, "id")
 }
@@ -127,6 +137,10 @@ func (c *Client) ListingById(ctx context.Context, params Params) (json.RawMessag
 // has_more for walking the pages.
 //
 // Each successful request uses 5 credits.
+//
+// An answer is kept up to 6 hours and given again to the same request; `age` (or the
+// `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+// `max_age=0` to read the site now.
 //
 // Parameters:
 //
@@ -156,8 +170,9 @@ func (c *Client) ListingById(ctx context.Context, params Params) (json.RawMessag
 //     for other params is 400 invalid_cursor; a copy that is gone is 410
 //     cursor_expired (start again without cursor)
 //   - max_age (integer): Serve a stored answer only when it was read at most this many
-//     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-//     other value is 400 invalid_max_age
+//     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+//     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+//     refresh=true. Any other value is 400 invalid_max_age
 func (c *Client) Search(ctx context.Context, params Params) (json.RawMessage, error) {
 	return c.get(ctx, "/search", params)
 }
@@ -171,6 +186,10 @@ func (c *Client) Search(ctx context.Context, params Params) (json.RawMessage, er
 // when the pin is not the exact address. Also returns page, page_count and has_more.
 //
 // Each successful request uses 5 credits.
+//
+// An answer is kept up to 6 hours and given again to the same request; `age` (or the
+// `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+// `max_age=0` to read the site now.
 //
 // Parameters:
 //
@@ -193,8 +212,9 @@ func (c *Client) Search(ctx context.Context, params Params) (json.RawMessage, er
 //   - currency (string): ISO currency code for prices, e.g. USD, EUR, GBP
 //   - page (integer): result page, 1-based (18 listings per page)
 //   - max_age (integer): Serve a stored answer only when it was read at most this many
-//     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-//     other value is 400 invalid_max_age
+//     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+//     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+//     refresh=true. Any other value is 400 invalid_max_age
 func (c *Client) SearchMap(ctx context.Context, params Params) (json.RawMessage, error) {
 	return c.get(ctx, "/search-map", params)
 }

@@ -25,8 +25,9 @@
       "get": {
         "operationId": "explore",
         "summary": "Explore",
-        "description": "Airbnb stays for a destination, one page (18 listings), with the top listings optionally carrying full details.\n\nSame results as /search. With details=true the first top listings carry details (full description, all photos, guest occupancy) and the other rows carry details: null.\n\nEach successful request uses 5 credits.",
+        "description": "Airbnb stays for a destination, one page (18 listings), with the top listings optionally carrying full details.\n\nSame results as /search. With details=true the first top listings carry details (full description, all photos, guest occupancy) and the other rows carry details: null.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "location",
@@ -575,8 +576,9 @@
       "get": {
         "operationId": "listingById",
         "summary": "Listing",
-        "description": "One Airbnb listing (room) by id: name, description, photo URLs, coordinates, address, rating and guest occupancy.\n\nEach successful request uses 5 credits.",
+        "description": "One Airbnb listing (room) by id: name, description, photo URLs, coordinates, address, rating and guest occupancy.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "id",
@@ -818,8 +820,9 @@
       "get": {
         "operationId": "search",
         "summary": "Search",
-        "description": "Airbnb stays for a destination, one result page (18 listings) at a time, in Airbnb's own order.\n\nPrice is as shown (total for the stay when dates are given). Returns page_count and has_more for walking the pages.\n\nEach successful request uses 5 credits.",
+        "description": "Airbnb stays for a destination, one result page (18 listings) at a time, in Airbnb's own order.\n\nPrice is as shown (total for the stay when dates are given). Returns page_count and has_more for walking the pages.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "location",
@@ -1435,8 +1438,9 @@
       "get": {
         "operationId": "searchMap",
         "summary": "Search Map",
-        "description": "Airbnb stays inside a map box, as \"search as I move the map\" shows them, one page of up to 18 listings in Airbnb's order.\n\nWithout checkin/checkout Airbnb prices each listing for its own suggested short stay, given in `stay`. price_total is the whole stay as Airbnb shows it and price_nightly is the rate before fees and taxes. location_is_approximate is true when the pin is not the exact address. Also returns page, page_count and has_more.\n\nEach successful request uses 5 credits.",
+        "description": "Airbnb stays inside a map box, as \"search as I move the map\" shows them, one page of up to 18 listings in Airbnb's order.\n\nWithout checkin/checkout Airbnb prices each listing for its own suggested short stay, given in `stay`. price_total is the whole stay as Airbnb shows it and price_nightly is the rate before fees and taxes. location_is_approximate is true when the pin is not the exact address. Also returns page, page_count and has_more.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "ne_lat",
@@ -2095,7 +2099,7 @@
         "name": "max_age",
         "in": "query",
         "required": false,
-        "description": "Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.",
+        "description": "Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. Without it a stored answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is refresh=true. Any other value is 400 invalid_max_age.",
         "schema": {
           "type": "integer",
           "minimum": 0,
